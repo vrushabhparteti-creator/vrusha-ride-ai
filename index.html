@@ -3,23 +3,25 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VRUSHA RIDE AI V1.4</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VRUSHA RIDE AI V1.5</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080808;color:white;font-family:Arial;padding:18px}
+body{margin:0;background:#080808;color:white;font-family:Arial;padding:16px}
 header{text-align:center;padding:12px}
 h1{color:#ff3030;font-size:26px}
 .subtitle{color:#aaa;font-size:13px}
-.card{background:#171717;border:1px solid #333;border-radius:15px;padding:18px;margin:15px 0}
-.heading{color:#ff4545;font-size:14px;font-weight:bold}
+.card{background:#171717;border:1px solid #333;border-radius:15px;padding:17px;margin:14px 0}
+.heading{color:#ff4545;font-weight:bold;font-size:14px}
 .speed{font-size:48px;font-weight:bold;text-align:center;margin:12px}
 .unit{text-align:center;color:#aaa}
-button{width:100%;padding:14px;margin-top:10px;border:0;border-radius:9px;background:#e32636;color:white;font-size:15px;font-weight:bold}
+button{width:100%;padding:13px;margin-top:9px;border:0;border-radius:9px;background:#e32636;color:white;font-size:15px;font-weight:bold}
 .secondary{background:#333}
+input{width:100%;padding:12px;margin-top:8px;border-radius:8px;border:1px solid #555;background:#252525;color:white;font-size:15px}
 .status{color:#00df8b}
-.warning{color:#ff5555}
-.value{font-size:22px;font-weight:bold;margin-top:5px}
+.value{font-size:21px;font-weight:bold;margin-top:5px}
+.small{font-size:12px;color:#aaa;line-height:1.5}
+.contact{padding:10px 0;border-bottom:1px solid #333}
 footer{text-align:center;color:#777;font-size:12px;margin:25px 0}
 </style>
 </head>
@@ -28,7 +30,7 @@ footer{text-align:center;color:#777;font-size:12px;margin:25px 0}
 <header>
 <h1>VRUSHA RIDE AI</h1>
 <div class="subtitle">SMART MOTORCYCLE ASSISTANT</div>
-<p class="status">● SYSTEM ONLINE – V1.4</p>
+<p class="status">● SYSTEM ONLINE – V1.5</p>
 </header>
 
 <div class="card">
@@ -43,7 +45,7 @@ footer{text-align:center;color:#777;font-size:12px;margin:25px 0}
 <div class="card">
 <div class="heading">AI VOICE ASSISTANT</div>
 <p id="voiceStatus">Assistant Ready</p>
-<button onclick="speak('Hello! VRUSHA RIDE AI version 1.4 is ready.')">TEST AI VOICE</button>
+<button onclick="speak('Hello! VRUSHA RIDE AI version 1.5 is ready.')">TEST AI VOICE</button>
 <button class="secondary" onclick="stopVoice()">STOP VOICE</button>
 </div>
 
@@ -64,18 +66,56 @@ footer{text-align:center;color:#777;font-size:12px;margin:25px 0}
 <p id="lastDuration">Duration: --</p>
 <p id="lastDistance">Distance: --</p>
 <p id="lastDate">Date: --</p>
-<button class="secondary" onclick="clearHistory()">CLEAR TRIP HISTORY</button>
 </div>
 
 <div class="card">
-<div class="heading">EMERGENCY SOS DEMO</div>
-<p class="subtitle">Demo only. No emergency message is sent.</p>
-<button onclick="sosDemo()">TEST SOS DEMO</button>
-<p id="sosStatus"></p>
+<div class="heading">PERSONAL EMERGENCY CONTACTS</div>
+<p class="small">Save up to 3 trusted contacts. Use numbers only.</p>
+
+<div class="contact">
+<b>Contact 1</b>
+<input id="name1" placeholder="Contact name">
+<input id="phone1" type="tel" maxlength="10" placeholder="10-digit mobile number">
+</div>
+
+<div class="contact">
+<b>Contact 2</b>
+<input id="name2" placeholder="Contact name">
+<input id="phone2" type="tel" maxlength="10" placeholder="10-digit mobile number">
+</div>
+
+<div class="contact">
+<b>Contact 3</b>
+<input id="name3" placeholder="Contact name">
+<input id="phone3" type="tel" maxlength="10" placeholder="10-digit mobile number">
+</div>
+
+<button onclick="saveContacts()">SAVE CONTACTS</button>
+<p id="contactStatus" class="status"></p>
+</div>
+
+<div class="card">
+<div class="heading">INDIA EMERGENCY HELPLINES</div>
+<p><b>112</b> – National Emergency Response Support</p>
+<button class="secondary" onclick="callNumber('112')">CALL 112</button>
+<p><b>108</b> – Ambulance (where available)</p>
+<button class="secondary" onclick="callNumber('108')">CALL 108</button>
+<p class="small">Only use emergency numbers for genuine emergencies. Confirm local service availability.</p>
+</div>
+
+<div class="card">
+<div class="heading">SOS CONFIRMATION DEMO</div>
+<p class="small">This is a demo interface. It does not send SMS, share GPS or contact anyone automatically.</p>
+<button onclick="showSOS()">OPEN SOS DEMO</button>
+<div id="sosPanel" style="display:none">
+<p class="status">SOS DEMO READY</p>
+<p>Choose a real emergency helpline only if there is a genuine emergency.</p>
+<button class="secondary" onclick="closeSOS()">CLOSE DEMO</button>
+</div>
 </div>
 
 <footer>
-VRUSHA RIDE AI V1.4<br>
+VRUSHA RIDE AI V1.5<br>
 Made & Developed by Vrushabh Parteti<br>
 Prototype – Not a certified safety system
 </footer>
@@ -84,11 +124,10 @@ Prototype – Not a certified safety system
 let watchID=null;
 let tripActive=false;
 let tripStart=null;
-let elapsed=0;
 let timer=null;
 let totalDistance=0;
 let previousPoint=null;
-let lastSavedPointTime=0;
+let lastPointTime=0;
 
 function speak(message){
  if(!("speechSynthesis" in window))return;
@@ -108,35 +147,27 @@ function connectGPS(){
  }
  if(watchID!==null)return;
  document.getElementById("gpsStatus").innerText="Connecting GPS...";
- watchID=navigator.geolocation.watchPosition(
-  function(pos){
-   document.getElementById("gpsStatus").innerText="GPS: Connected";
-   let speed=pos.coords.speed;
-   if(speed===null||!Number.isFinite(speed)){
-    document.getElementById("speed").innerText="--";
-   }else{
-    document.getElementById("speed").innerText=(speed*3.6).toFixed(1);
-   }
-   if(tripActive){
-    let now=Date.now();
-    let accuracy=pos.coords.accuracy;
-    if(accuracy<=30 && now-lastSavedPointTime>=5000){
-     let point={lat:pos.coords.latitude,lon:pos.coords.longitude};
-     if(previousPoint){
-      let d=distanceBetween(previousPoint,point);
-      if(d<0.5)totalDistance+=d;
-     }
-     previousPoint=point;
-     lastSavedPointTime=now;
-     document.getElementById("distance").innerText=totalDistance.toFixed(2)+" km";
+ watchID=navigator.geolocation.watchPosition(pos=>{
+  document.getElementById("gpsStatus").innerText="GPS: Connected";
+  let speed=pos.coords.speed;
+  document.getElementById("speed").innerText=
+   speed===null?"--":(speed*3.6).toFixed(1);
+  if(tripActive && pos.coords.accuracy<=30){
+   let now=Date.now();
+   if(now-lastPointTime>=5000){
+    let point={lat:pos.coords.latitude,lon:pos.coords.longitude};
+    if(previousPoint){
+     let d=distanceBetween(previousPoint,point);
+     if(d<0.5)totalDistance+=d;
     }
+    previousPoint=point;
+    lastPointTime=now;
+    document.getElementById("distance").innerText=totalDistance.toFixed(2)+" km";
    }
-  },
-  function(err){
-   document.getElementById("gpsStatus").innerText="GPS error: "+err.message;
-  },
-  {enableHighAccuracy:true,maximumAge:1000,timeout:15000}
- );
+  }
+ },err=>{
+  document.getElementById("gpsStatus").innerText="GPS error: "+err.message;
+ },{enableHighAccuracy:true,maximumAge:1000,timeout:15000});
 }
 function stopGPS(){
  if(watchID!==null){
@@ -147,27 +178,26 @@ function stopGPS(){
  document.getElementById("speed").innerText="--";
 }
 function distanceBetween(a,b){
- const R=6371;
- const rad=x=>x*Math.PI/180;
- let dLat=rad(b.lat-a.lat);
- let dLon=rad(b.lon-a.lon);
- let x=Math.sin(dLat/2)**2+
- Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;
+ const R=6371,rad=x=>x*Math.PI/180;
+ let dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon);
+ let x=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;
  return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+}
+function formatTime(s){
+ let h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;
+ return [h,m,sec].map(n=>String(n).padStart(2,"0")).join(":");
 }
 function startTrip(){
  if(tripActive)return;
  tripActive=true;
  tripStart=Date.now();
- elapsed=0;
  totalDistance=0;
  previousPoint=null;
- lastSavedPointTime=0;
+ lastPointTime=0;
  document.getElementById("distance").innerText="0.00 km";
  document.getElementById("tripStatus").innerText="Trip Active";
  timer=setInterval(()=>{
-  elapsed=Math.floor((Date.now()-tripStart)/1000);
-  document.getElementById("duration").innerText=formatTime(elapsed);
+  document.getElementById("duration").innerText=formatTime(Math.floor((Date.now()-tripStart)/1000));
  },1000);
  speak("Demo trip started.");
 }
@@ -175,46 +205,60 @@ function endTrip(){
  if(!tripActive)return;
  tripActive=false;
  clearInterval(timer);
- elapsed=Math.floor((Date.now()-tripStart)/1000);
- let duration=formatTime(elapsed);
+ let duration=formatTime(Math.floor((Date.now()-tripStart)/1000));
  document.getElementById("duration").innerText=duration;
  document.getElementById("tripStatus").innerText="Trip Ended";
- let summary={
-  duration:duration,
-  distance:totalDistance.toFixed(2),
-  date:new Date().toLocaleString()
- };
- try{
-  localStorage.setItem("vrushaLastTrip",JSON.stringify(summary));
- }catch(e){}
+ let summary={duration:duration,distance:totalDistance.toFixed(2),date:new Date().toLocaleString()};
+ try{localStorage.setItem("vrushaLastTrip",JSON.stringify(summary));}catch(e){}
  showLastTrip(summary);
- speak("Demo trip ended. Trip summary is ready.");
-}
-function formatTime(seconds){
- let h=Math.floor(seconds/3600);
- let m=Math.floor((seconds%3600)/60);
- let s=seconds%60;
- return [h,m,s].map(n=>String(n).padStart(2,"0")).join(":");
+ speak("Demo trip ended.");
 }
 function showLastTrip(t){
  document.getElementById("lastDuration").innerText="Duration: "+t.duration;
  document.getElementById("lastDistance").innerText="Distance: "+t.distance+" km";
  document.getElementById("lastDate").innerText="Date: "+t.date;
 }
-function clearHistory(){
- try{localStorage.removeItem("vrushaLastTrip");}catch(e){}
- document.getElementById("lastDuration").innerText="Duration: --";
- document.getElementById("lastDistance").innerText="Distance: --";
- document.getElementById("lastDate").innerText="Date: --";
+function saveContacts(){
+ let contacts=[];
+ for(let i=1;i<=3;i++){
+  let name=document.getElementById("name"+i).value.trim();
+  let phone=document.getElementById("phone"+i).value.trim();
+  if(name==="" && phone==="")continue;
+  if(name==="" || !/^[6-9][0-9]{9}$/.test(phone)){
+   document.getElementById("contactStatus").innerText="Check contact "+i+": enter a name and valid 10-digit mobile number.";
+   return;
+  }
+  contacts.push({name:name,phone:phone});
+ }
+ try{
+  localStorage.setItem("vrushaContacts",JSON.stringify(contacts));
+  document.getElementById("contactStatus").innerText="Contacts saved on this browser.";
+ }catch(e){
+  document.getElementById("contactStatus").innerText="Could not save contacts.";
+ }
 }
-function sosDemo(){
- document.getElementById("sosStatus").innerText="SOS Demo Activated – No message sent.";
- speak("This is only an SOS demonstration.");
+function loadContacts(){
+ try{
+  let contacts=JSON.parse(localStorage.getItem("vrushaContacts")||"[]");
+  contacts.forEach((c,i)=>{
+   document.getElementById("name"+(i+1)).value=c.name;
+   document.getElementById("phone"+(i+1)).value=c.phone;
+  });
+  let saved=localStorage.getItem("vrushaLastTrip");
+  if(saved)showLastTrip(JSON.parse(saved));
+ }catch(e){}
 }
-try{
- let saved=localStorage.getItem("vrushaLastTrip");
- if(saved)showLastTrip(JSON.parse(saved));
-}catch(e){}
+function callNumber(number){
+ window.location.href="tel:"+number;
+}
+function showSOS(){
+ document.getElementById("sosPanel").style.display="block";
+ speak("SOS demonstration screen opened. No alert has been sent.");
+}
+function closeSOS(){
+ document.getElementById("sosPanel").style.display="none";
+}
+loadContacts();
 </script>
 </body>
 </html>
