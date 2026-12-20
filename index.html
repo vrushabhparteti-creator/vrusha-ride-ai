@@ -1,100 +1,118 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VRUSHA RIDE AI</title>
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;
-  background:#080808;
-  color:white;
-  font-family:Arial,sans-serif;
-  padding:20px;
-}
-header{text-align:center;margin:25px 0}
+body{margin:0;background:#080808;color:white;font-family:Arial;padding:18px}
+header{text-align:center;padding:18px}
 h1{color:#ff3030;letter-spacing:2px}
-.subtitle{color:#aaa;font-size:12px}
-.card{
-  background:#171717;
-  border:1px solid #333;
-  border-radius:15px;
-  padding:18px;
-  margin:15px 0;
-}
-.status{color:#36d399}
-button{
-  width:100%;
-  padding:15px;
-  margin-top:10px;
-  border:0;
-  border-radius:10px;
-  background:#ed2929;
-  color:white;
-  font-size:16px;
-  font-weight:bold;
-}
-.secondary{background:#292929}
-small{color:#aaa}
+.sub{color:#999;font-size:12px}
+.card{background:#171717;border:1px solid #333;border-radius:16px;padding:18px;margin:15px 0}
+button{width:100%;padding:14px;margin-top:10px;border:0;border-radius:10px;background:#ed2929;color:white;font-size:15px;font-weight:bold}
+.dark{background:#303030}
+.green{color:#36d399}
+.info{color:#aaa;font-size:13px}
 </style>
 </head>
 <body>
 <header>
 <h1>VRUSHA RIDE AI</h1>
-<div class="subtitle">SMART MOTORCYCLE SAFETY ASSISTANT</div>
+<div class="sub">SMART MOTORCYCLE SAFETY ASSISTANT</div>
 </header>
 
 <div class="card">
-<h3> SYSTEM STATUS</h3>
-<p class="status">● APP ONLINE</p>
-<small>Safety dashboard ready</small>
+<h3>● SYSTEM STATUS</h3>
+<p class="green">APP ONLINE</p>
+<p class="info">Honda Shine | Safety Dashboard</p>
 </div>
 
 <div class="card">
-<h3>📍 GPS LOCATION</h3>
-<p id="location">Location not connected</p>
-<button onclick="getLocation()">CONNECT GPS</button>
+<h3>📍 GPS TRACKING</h3>
+<p id="gps">GPS Disconnected</p>
+<button onclick="gps()">CONNECT GPS</button>
 </div>
 
 <div class="card">
-<h3>🤖 AI SAFETY ASSISTANT</h3>
-<p id="ai">Hello! Welcome to VRUSHA RIDE AI.</p>
-<button onclick="speak()">VOICE ASSISTANT</button>
+<h3>🤖 AI VOICE ASSISTANT</h3>
+<p id="ai">Hello! I am Vrusha AI.</p>
+<button onclick="voice()">START VOICE ASSISTANT</button>
+<button class="dark" onclick="stopVoice()">STOP VOICE</button>
+</div>
+
+<div class="card">
+<h3>⚡ SPEED ALERT</h3>
+<p id="speed">Waiting for location data</p>
+<p class="info">Demo alert only. Not a vehicle speed controller.</p>
 </div>
 
 <div class="card">
 <h3>🚨 EMERGENCY SOS</h3>
-<p>Demo interface – no emergency message will be sent.</p>
-<button onclick="alert('Demo SOS activated. No message sent.')">SOS DEMO</button>
+<p class="info">Demo only. No emergency message is sent.</p>
+<button onclick="sos()">TEST SOS</button>
+<p id="sos"></p>
 </div>
 
-<footer style="text-align:center;color:#777;margin-top:30px">
-VRUSHA RIDE AI · VERSION 1.0
-</footer>
+<div class="card">
+<h3>🛣️ ROAD SAFETY</h3>
+<p id="road">No verified road hazard data connected.</p>
+<button class="dark" onclick="roadAlert()">TEST WARNING</button>
+</div>
+
+<p class="info" style="text-align:center">VRUSHA RIDE AI · VERSION 1.1</p>
 
 <script>
-function getLocation(){
+let watchId=null;
+
+function gps(){
  if(!navigator.geolocation){
-  document.getElementById("location").innerText="GPS unavailable";
-  return;
+ document.getElementById("gps").innerText="GPS unavailable";
+ return;
  }
- navigator.geolocation.getCurrentPosition(
-  p=>{
-   document.getElementById("location").innerText=
-   "Latitude: "+p.coords.latitude+
-   "\nLongitude: "+p.coords.longitude;
-  },
-  ()=>document.getElementById("location").innerText=
-  "Location permission denied or unavailable."
- );
+ document.getElementById("gps").innerText="Requesting location...";
+ watchId=navigator.geolocation.watchPosition(p=>{
+ let lat=p.coords.latitude;
+ let lon=p.coords.longitude;
+ document.getElementById("gps").innerText=
+ "Latitude: "+lat.toFixed(6)+"\nLongitude: "+lon.toFixed(6);
+ document.getElementById("speed").innerText=
+ p.coords.speed==null?"Speed unavailable":
+ "GPS speed: "+(p.coords.speed*3.6).toFixed(1)+" km/h";
+ },e=>{
+ document.getElementById("gps").innerText="Location unavailable. Check permission.";
+ },{enableHighAccuracy:true,maximumAge:3000});
 }
-function speak(){
+
+function voice(){
+ if(!("speechSynthesis" in window)){
+ alert("Voice not supported");
+ return;
+ }
+ speechSynthesis.cancel();
  let msg=new SpeechSynthesisUtterance(
- "Welcome to Vrusha Ride AI. Ride safely."
+ "Welcome to Vrusha Ride AI. Please wear your helmet and ride safely."
  );
  msg.lang="en-IN";
  speechSynthesis.speak(msg);
+ document.getElementById("ai").innerText="Voice assistant active";
+}
+
+function stopVoice(){
+ speechSynthesis.cancel();
+ document.getElementById("ai").innerText="Voice assistant stopped";
+}
+
+function sos(){
+ document.getElementById("sos").innerText=
+ "SOS DEMO ACTIVATED. No message was sent.";
+}
+
+function roadAlert(){
+ document.getElementById("road").innerText=
+ "DEMO WARNING: Stay alert and maintain a safe distance.";
 }
 </script>
 </body>
