@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VRUSHA RIDE AI</title>
 <style>
 *{box-sizing:border-box}
@@ -27,7 +27,7 @@ button{width:100%;padding:14px;margin-top:10px;border:0;border-radius:10px;backg
 <div class="card">
 <h3>● SYSTEM STATUS</h3>
 <p class="green">APP ONLINE</p>
-<p class="info">Honda Shine | Safety Dashboard</p>
+<p class="info">Honda Shine | Version 1.2</p>
 </div>
 
 <div class="card">
@@ -37,21 +37,22 @@ button{width:100%;padding:14px;margin-top:10px;border:0;border-radius:10px;backg
 </div>
 
 <div class="card">
-<h3>🤖 AI VOICE ASSISTANT</h3>
-<p id="ai">Hello! I am Vrusha AI.</p>
-<button onclick="voice()">START VOICE ASSISTANT</button>
-<button class="dark" onclick="stopVoice()">STOP VOICE</button>
+<h3>🤖 VRUSHA AI ASSISTANT</h3>
+<p id="ai">Namaskar! I am Vrusha AI.</p>
+<button onclick="listen()">🎤 TALK TO AI</button>
+<button class="dark" onclick="stopAI()">STOP ASSISTANT</button>
+<p class="info">Try: Hello AI, Location, Safety Status, Stop.</p>
 </div>
 
 <div class="card">
-<h3>⚡ SPEED ALERT</h3>
-<p id="speed">Waiting for location data</p>
-<p class="info">Demo alert only. Not a vehicle speed controller.</p>
+<h3>⚡ SPEED MONITOR</h3>
+<p id="speed">Waiting for GPS</p>
+<p class="info">GPS speed estimate only.</p>
 </div>
 
 <div class="card">
 <h3>🚨 EMERGENCY SOS</h3>
-<p class="info">Demo only. No emergency message is sent.</p>
+<p class="info">Demo only. No emergency message sent.</p>
 <button onclick="sos()">TEST SOS</button>
 <p id="sos"></p>
 </div>
@@ -59,60 +60,89 @@ button{width:100%;padding:14px;margin-top:10px;border:0;border-radius:10px;backg
 <div class="card">
 <h3>🛣️ ROAD SAFETY</h3>
 <p id="road">No verified road hazard data connected.</p>
-<button class="dark" onclick="roadAlert()">TEST WARNING</button>
 </div>
 
-<p class="info" style="text-align:center">VRUSHA RIDE AI · VERSION 1.1</p>
+<p class="info" style="text-align:center">MADE BY VRUSHABH PARTETI</p>
 
 <script>
 let watchId=null;
+let recognition=null;
+
+function say(text){
+ document.getElementById("ai").innerText=text;
+ if("speechSynthesis" in window){
+ speechSynthesis.cancel();
+ let msg=new SpeechSynthesisUtterance(text);
+ msg.lang="mr-IN";
+ speechSynthesis.speak(msg);
+ }
+}
 
 function gps(){
  if(!navigator.geolocation){
- document.getElementById("gps").innerText="GPS unavailable";
+ say("GPS is not supported.");
  return;
  }
- document.getElementById("gps").innerText="Requesting location...";
- watchId=navigator.geolocation.watchPosition(p=>{
- let lat=p.coords.latitude;
- let lon=p.coords.longitude;
+ document.getElementById("gps").innerText="Getting location...";
+ navigator.geolocation.getCurrentPosition(p=>{
  document.getElementById("gps").innerText=
- "Latitude: "+lat.toFixed(6)+"\nLongitude: "+lon.toFixed(6);
+ "Latitude: "+p.coords.latitude.toFixed(6)+
+ "\nLongitude: "+p.coords.longitude.toFixed(6);
  document.getElementById("speed").innerText=
- p.coords.speed==null?"Speed unavailable":
- "GPS speed: "+(p.coords.speed*3.6).toFixed(1)+" km/h";
- },e=>{
- document.getElementById("gps").innerText="Location unavailable. Check permission.";
- },{enableHighAccuracy:true,maximumAge:3000});
+ p.coords.speed===null?"Speed unavailable":
+ (p.coords.speed*3.6).toFixed(1)+" km/h";
+ say("GPS location मिळाले आहे.");
+ },()=>{
+ say("Location permission तपासा.");
+ });
 }
 
-function voice(){
- if(!("speechSynthesis" in window)){
- alert("Voice not supported");
+function listen(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){
+ say("Speech recognition is not supported in this browser.");
  return;
  }
- speechSynthesis.cancel();
- let msg=new SpeechSynthesisUtterance(
- "Welcome to Vrusha Ride AI. Please wear your helmet and ride safely."
- );
- msg.lang="en-IN";
- speechSynthesis.speak(msg);
- document.getElementById("ai").innerText="Voice assistant active";
+ if(recognition) recognition.abort();
+ recognition=new SR();
+ recognition.lang="mr-IN";
+ recognition.continuous=false;
+ recognition.interimResults=false;
+
+ recognition.onresult=e=>{
+ let command=e.results[0][0].transcript.toLowerCase();
+ document.getElementById("ai").innerText="You said: "+command;
+ handleCommand(command);
+ };
+ recognition.onerror=()=>{
+ say("आवाज समजला नाही. पुन्हा प्रयत्न करा.");
+ };
+ recognition.start();
+ document.getElementById("ai").innerText="Listening...";
 }
 
-function stopVoice(){
- speechSynthesis.cancel();
- document.getElementById("ai").innerText="Voice assistant stopped";
+function handleCommand(c){
+ if(c.includes("location")||c.includes("gps")){
+ say("GPS साठी Connect GPS बटन दाबा.");
+ }else if(c.includes("safety")||c.includes("सुरक्षा")){
+ say("Safety dashboard online आहे. Road hazard data जोडलेला नाही.");
+ }else if(c.includes("hello")||c.includes("नमस्कार")){
+ say("नमस्कार! मी Vrusha AI. तुमची मदत करण्यासाठी तयार आहे.");
+ }else if(c.includes("stop")||c.includes("बंद")){
+ stopAI();
+ }else{
+ say("माफ करा, ही command समजली नाही.");
+ }
+}
+
+function stopAI(){
+ if(recognition) recognition.abort();
+ if("speechSynthesis" in window) speechSynthesis.cancel();
+ document.getElementById("ai").innerText="Assistant stopped.";
 }
 
 function sos(){
- document.getElementById("sos").innerText=
- "SOS DEMO ACTIVATED. No message was sent.";
-}
-
-function roadAlert(){
- document.getElementById("road").innerText=
- "DEMO WARNING: Stay alert and maintain a safe distance.";
+ document.getElementById("sos").innerText="SOS DEMO. No message sent.";
 }
 </script>
 </body>
