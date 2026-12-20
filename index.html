@@ -4,35 +4,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VRUSHA RIDE AI</title>
+<title>VRUSHA RIDE AI V1.4</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#080808;color:white;
- font-family:Arial,sans-serif;padding:18px;
-}
-header{text-align:center;padding:15px}
-h1{color:#ff3030;font-size:27px}
+body{margin:0;background:#080808;color:white;font-family:Arial;padding:18px}
+header{text-align:center;padding:12px}
+h1{color:#ff3030;font-size:26px}
 .subtitle{color:#aaa;font-size:13px}
-.card{
- background:#171717;border:1px solid #333;
- border-radius:15px;padding:18px;margin:15px 0;
-}
-.heading{color:#ff4545;font-size:14px}
-.speed{
- font-size:55px;font-weight:bold;
- text-align:center;margin:12px;
-}
+.card{background:#171717;border:1px solid #333;border-radius:15px;padding:18px;margin:15px 0}
+.heading{color:#ff4545;font-size:14px;font-weight:bold}
+.speed{font-size:48px;font-weight:bold;text-align:center;margin:12px}
 .unit{text-align:center;color:#aaa}
-button{
- width:100%;padding:14px;margin-top:10px;
- border:0;border-radius:9px;
- background:#e32636;color:white;
- font-size:15px;font-weight:bold;
-}
+button{width:100%;padding:14px;margin-top:10px;border:0;border-radius:9px;background:#e32636;color:white;font-size:15px;font-weight:bold}
 .secondary{background:#333}
 .status{color:#00df8b}
 .warning{color:#ff5555}
+.value{font-size:22px;font-weight:bold;margin-top:5px}
 footer{text-align:center;color:#777;font-size:12px;margin:25px 0}
 </style>
 </head>
@@ -41,7 +28,7 @@ footer{text-align:center;color:#777;font-size:12px;margin:25px 0}
 <header>
 <h1>VRUSHA RIDE AI</h1>
 <div class="subtitle">SMART MOTORCYCLE ASSISTANT</div>
-<p class="status">● SYSTEM ONLINE</p>
+<p class="status">● SYSTEM ONLINE – V1.4</p>
 </header>
 
 <div class="card">
@@ -54,142 +41,180 @@ footer{text-align:center;color:#777;font-size:12px;margin:25px 0}
 </div>
 
 <div class="card">
-<div class="heading">SPEED REMINDER</div>
-<p>Reminder threshold: 40 km/h</p>
-<p id="alert">Waiting for GPS data...</p>
-<p class="subtitle">GPS speed is approximate and may be unavailable or inaccurate.</p>
-</div>
-
-<div class="card">
 <div class="heading">AI VOICE ASSISTANT</div>
 <p id="voiceStatus">Assistant Ready</p>
-<button onclick="speak('Hello! VRUSHA RIDE AI is ready.')">TEST AI VOICE</button>
+<button onclick="speak('Hello! VRUSHA RIDE AI version 1.4 is ready.')">TEST AI VOICE</button>
 <button class="secondary" onclick="stopVoice()">STOP VOICE</button>
 </div>
 
 <div class="card">
-<div class="heading">TRIP STATUS</div>
-<p id="tripStatus">Trip: Not Started</p>
-<button onclick="startTrip()">START DEMO</button>
-<button class="secondary" onclick="endTrip()">END DEMO</button>
+<div class="heading">SMART TRIP MANAGER</div>
+<p>Trip Status</p>
+<div class="value" id="tripStatus">Not Started</div>
+<p>Duration</p>
+<div class="value" id="duration">00:00:00</div>
+<p>Estimated Distance</p>
+<div class="value" id="distance">0.00 km</div>
+<button onclick="startTrip()">START TRIP</button>
+<button class="secondary" onclick="endTrip()">END TRIP</button>
 </div>
 
 <div class="card">
-<div class="heading">EMERGENCY SOS</div>
+<div class="heading">LAST TRIP SUMMARY</div>
+<p id="lastDuration">Duration: --</p>
+<p id="lastDistance">Distance: --</p>
+<p id="lastDate">Date: --</p>
+<button class="secondary" onclick="clearHistory()">CLEAR TRIP HISTORY</button>
+</div>
+
+<div class="card">
+<div class="heading">EMERGENCY SOS DEMO</div>
 <p class="subtitle">Demo only. No emergency message is sent.</p>
 <button onclick="sosDemo()">TEST SOS DEMO</button>
 <p id="sosStatus"></p>
 </div>
 
 <footer>
-VRUSHA RIDE AI V1.3<br>
+VRUSHA RIDE AI V1.4<br>
 Made & Developed by Vrushabh Parteti<br>
 Prototype – Not a certified safety system
 </footer>
 
 <script>
-let watchID = null;
-let tripActive = false;
-let lastAlert = 0;
+let watchID=null;
+let tripActive=false;
+let tripStart=null;
+let elapsed=0;
+let timer=null;
+let totalDistance=0;
+let previousPoint=null;
+let lastSavedPointTime=0;
 
 function speak(message){
- if(!("speechSynthesis" in window)){
-  document.getElementById("voiceStatus").innerText =
-  "Voice not supported in this browser";
-  return;
- }
+ if(!("speechSynthesis" in window))return;
  speechSynthesis.cancel();
- let msg = new SpeechSynthesisUtterance(message);
- msg.lang = "en-IN";
+ let msg=new SpeechSynthesisUtterance(message);
+ msg.lang="en-IN";
  speechSynthesis.speak(msg);
- document.getElementById("voiceStatus").innerText =
- "AI Voice Active";
 }
-
 function stopVoice(){
- if("speechSynthesis" in window) speechSynthesis.cancel();
- document.getElementById("voiceStatus").innerText =
- "Voice Stopped";
+ if("speechSynthesis" in window)speechSynthesis.cancel();
+ document.getElementById("voiceStatus").innerText="Voice Stopped";
 }
-
 function connectGPS(){
  if(!navigator.geolocation){
-  document.getElementById("gpsStatus").innerText =
-  "GPS not supported";
+  document.getElementById("gpsStatus").innerText="GPS not supported";
   return;
  }
- if(watchID !== null) return;
-
- document.getElementById("gpsStatus").innerText =
- "Connecting GPS...";
-
- watchID = navigator.geolocation.watchPosition(
-  function(position){
-   let speed = position.coords.speed;
-   document.getElementById("gpsStatus").innerText =
-   "GPS: Connected";
-
-   if(speed === null || !Number.isFinite(speed)){
-    document.getElementById("speed").innerText = "--";
-    return;
-   }
-
-   let kmh = speed * 3.6;
-   document.getElementById("speed").innerText =
-   kmh.toFixed(1);
-
-   if(kmh > 40){
-    document.getElementById("alert").innerText =
-    "Reminder threshold crossed";
-    document.getElementById("alert").className =
-    "warning";
-
-    if(Date.now() - lastAlert > 15000){
-     speak("Speed reminder. Please follow the road speed limit.");
-     lastAlert = Date.now();
-    }
+ if(watchID!==null)return;
+ document.getElementById("gpsStatus").innerText="Connecting GPS...";
+ watchID=navigator.geolocation.watchPosition(
+  function(pos){
+   document.getElementById("gpsStatus").innerText="GPS: Connected";
+   let speed=pos.coords.speed;
+   if(speed===null||!Number.isFinite(speed)){
+    document.getElementById("speed").innerText="--";
    }else{
-    document.getElementById("alert").innerText =
-    "No reminder";
-    document.getElementById("alert").className =
-    "status";
+    document.getElementById("speed").innerText=(speed*3.6).toFixed(1);
+   }
+   if(tripActive){
+    let now=Date.now();
+    let accuracy=pos.coords.accuracy;
+    if(accuracy<=30 && now-lastSavedPointTime>=5000){
+     let point={lat:pos.coords.latitude,lon:pos.coords.longitude};
+     if(previousPoint){
+      let d=distanceBetween(previousPoint,point);
+      if(d<0.5)totalDistance+=d;
+     }
+     previousPoint=point;
+     lastSavedPointTime=now;
+     document.getElementById("distance").innerText=totalDistance.toFixed(2)+" km";
+    }
    }
   },
-  function(error){
-   document.getElementById("gpsStatus").innerText =
-   "GPS error: " + error.message;
+  function(err){
+   document.getElementById("gpsStatus").innerText="GPS error: "+err.message;
   },
   {enableHighAccuracy:true,maximumAge:1000,timeout:15000}
  );
 }
-
 function stopGPS(){
- if(watchID !== null){
+ if(watchID!==null){
   navigator.geolocation.clearWatch(watchID);
-  watchID = null;
+  watchID=null;
  }
- document.getElementById("gpsStatus").innerText =
- "GPS: Stopped";
- document.getElementById("speed").innerText = "--";
+ document.getElementById("gpsStatus").innerText="GPS: Stopped";
+ document.getElementById("speed").innerText="--";
 }
-
+function distanceBetween(a,b){
+ const R=6371;
+ const rad=x=>x*Math.PI/180;
+ let dLat=rad(b.lat-a.lat);
+ let dLon=rad(b.lon-a.lon);
+ let x=Math.sin(dLat/2)**2+
+ Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;
+ return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+}
 function startTrip(){
- tripActive = true;
- document.getElementById("tripStatus").innerText =
- "Trip: Demo Started";
+ if(tripActive)return;
+ tripActive=true;
+ tripStart=Date.now();
+ elapsed=0;
+ totalDistance=0;
+ previousPoint=null;
+ lastSavedPointTime=0;
+ document.getElementById("distance").innerText="0.00 km";
+ document.getElementById("tripStatus").innerText="Trip Active";
+ timer=setInterval(()=>{
+  elapsed=Math.floor((Date.now()-tripStart)/1000);
+  document.getElementById("duration").innerText=formatTime(elapsed);
+ },1000);
+ speak("Demo trip started.");
 }
-
 function endTrip(){
- tripActive = false;
- document.getElementById("tripStatus").innerText =
- "Trip: Demo Ended";
+ if(!tripActive)return;
+ tripActive=false;
+ clearInterval(timer);
+ elapsed=Math.floor((Date.now()-tripStart)/1000);
+ let duration=formatTime(elapsed);
+ document.getElementById("duration").innerText=duration;
+ document.getElementById("tripStatus").innerText="Trip Ended";
+ let summary={
+  duration:duration,
+  distance:totalDistance.toFixed(2),
+  date:new Date().toLocaleString()
+ };
+ try{
+  localStorage.setItem("vrushaLastTrip",JSON.stringify(summary));
+ }catch(e){}
+ showLastTrip(summary);
+ speak("Demo trip ended. Trip summary is ready.");
 }
-
+function formatTime(seconds){
+ let h=Math.floor(seconds/3600);
+ let m=Math.floor((seconds%3600)/60);
+ let s=seconds%60;
+ return [h,m,s].map(n=>String(n).padStart(2,"0")).join(":");
+}
+function showLastTrip(t){
+ document.getElementById("lastDuration").innerText="Duration: "+t.duration;
+ document.getElementById("lastDistance").innerText="Distance: "+t.distance+" km";
+ document.getElementById("lastDate").innerText="Date: "+t.date;
+}
+function clearHistory(){
+ try{localStorage.removeItem("vrushaLastTrip");}catch(e){}
+ document.getElementById("lastDuration").innerText="Duration: --";
+ document.getElementById("lastDistance").innerText="Distance: --";
+ document.getElementById("lastDate").innerText="Date: --";
+}
 function sosDemo(){
- document.getElementById("sosStatus").innerText =
- "SOS Demo Activated – No message sent.";
+ document.getElementById("sosStatus").innerText="SOS Demo Activated – No message sent.";
  speak("This is only an SOS demonstration.");
 }
+try{
+ let saved=localStorage.getItem("vrushaLastTrip");
+ if(saved)showLastTrip(JSON.parse(saved));
+}catch(e){}
 </script>
 </body>
 </html>
