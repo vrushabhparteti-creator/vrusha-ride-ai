@@ -1,27 +1,24 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="mr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VRUSHA RIDE AI V1.5</title>
+<title>VRUSHA RIDE AI V1.6</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#080808;color:white;font-family:Arial;padding:16px}
 header{text-align:center;padding:12px}
-h1{color:#ff3030;font-size:26px}
-.subtitle{color:#aaa;font-size:13px}
+h1{color:#ff3030}
 .card{background:#171717;border:1px solid #333;border-radius:15px;padding:17px;margin:14px 0}
-.heading{color:#ff4545;font-weight:bold;font-size:14px}
-.speed{font-size:48px;font-weight:bold;text-align:center;margin:12px}
-.unit{text-align:center;color:#aaa}
+.heading{color:#ff4545;font-weight:bold}
+.speed{font-size:48px;text-align:center;font-weight:bold;margin:12px}
+.unit,.small{color:#aaa;font-size:13px}
 button{width:100%;padding:13px;margin-top:9px;border:0;border-radius:9px;background:#e32636;color:white;font-size:15px;font-weight:bold}
 .secondary{background:#333}
-input{width:100%;padding:12px;margin-top:8px;border-radius:8px;border:1px solid #555;background:#252525;color:white;font-size:15px}
 .status{color:#00df8b}
-.value{font-size:21px;font-weight:bold;margin-top:5px}
-.small{font-size:12px;color:#aaa;line-height:1.5}
-.contact{padding:10px 0;border-bottom:1px solid #333}
+.value{font-size:21px;font-weight:bold}
+input{width:100%;padding:12px;margin-top:8px;background:#252525;color:white;border:1px solid #555;border-radius:8px}
 footer{text-align:center;color:#777;font-size:12px;margin:25px 0}
 </style>
 </head>
@@ -29,8 +26,8 @@ footer{text-align:center;color:#777;font-size:12px;margin:25px 0}
 
 <header>
 <h1>VRUSHA RIDE AI</h1>
-<div class="subtitle">SMART MOTORCYCLE ASSISTANT</div>
-<p class="status">● SYSTEM ONLINE – V1.5</p>
+<p>SMART MOTORCYCLE ASSISTANT</p>
+<p class="status">● SYSTEM ONLINE – V1.6</p>
 </header>
 
 <div class="card">
@@ -43,20 +40,21 @@ footer{text-align:center;color:#777;font-size:12px;margin:25px 0}
 </div>
 
 <div class="card">
-<div class="heading">AI VOICE ASSISTANT</div>
-<p id="voiceStatus">Assistant Ready</p>
-<button onclick="speak('Hello! VRUSHA RIDE AI version 1.5 is ready.')">TEST AI VOICE</button>
-<button class="secondary" onclick="stopVoice()">STOP VOICE</button>
+<div class="heading">MARATHI AI VOICE ASSISTANT</div>
+<p id="voiceStatus">सहाय्यक तयार आहे.</p>
+<button onclick="startListening()">🎤 TALK TO AI</button>
+<button class="secondary" onclick="speak('नमस्कार! मी वृुषा राइड ए आय आहे.')">TEST VOICE</button>
+<button class="secondary" onclick="stopListening()">STOP LISTENING</button>
+<p class="small">Voice recognition साठी Microphone Permission आवश्यक आहे.</p>
 </div>
 
 <div class="card">
 <div class="heading">SMART TRIP MANAGER</div>
-<p>Trip Status</p>
-<div class="value" id="tripStatus">Not Started</div>
+<p id="tripStatus" class="value">प्रवास सुरू नाही</p>
 <p>Duration</p>
-<div class="value" id="duration">00:00:00</div>
+<div id="duration" class="value">00:00:00</div>
 <p>Estimated Distance</p>
-<div class="value" id="distance">0.00 km</div>
+<div id="distance" class="value">0.00 km</div>
 <button onclick="startTrip()">START TRIP</button>
 <button class="secondary" onclick="endTrip()">END TRIP</button>
 </div>
@@ -69,61 +67,38 @@ footer{text-align:center;color:#777;font-size:12px;margin:25px 0}
 </div>
 
 <div class="card">
-<div class="heading">PERSONAL EMERGENCY CONTACTS</div>
-<p class="small">Save up to 3 trusted contacts. Use numbers only.</p>
-
-<div class="contact">
-<b>Contact 1</b>
-<input id="name1" placeholder="Contact name">
-<input id="phone1" type="tel" maxlength="10" placeholder="10-digit mobile number">
+<div class="heading">EMERGENCY CONTACTS</div>
+<p class="small">Contacts या ब्राउझरमध्ये सेव्ह होतील.</p>
+<div id="contacts">
 </div>
-
-<div class="contact">
-<b>Contact 2</b>
-<input id="name2" placeholder="Contact name">
-<input id="phone2" type="tel" maxlength="10" placeholder="10-digit mobile number">
-</div>
-
-<div class="contact">
-<b>Contact 3</b>
-<input id="name3" placeholder="Contact name">
-<input id="phone3" type="tel" maxlength="10" placeholder="10-digit mobile number">
-</div>
-
 <button onclick="saveContacts()">SAVE CONTACTS</button>
 <p id="contactStatus" class="status"></p>
 </div>
 
 <div class="card">
 <div class="heading">INDIA EMERGENCY HELPLINES</div>
-<p><b>112</b> – National Emergency Response Support</p>
-<button class="secondary" onclick="callNumber('112')">CALL 112</button>
-<p><b>108</b> – Ambulance (where available)</p>
-<button class="secondary" onclick="callNumber('108')">CALL 108</button>
-<p class="small">Only use emergency numbers for genuine emergencies. Confirm local service availability.</p>
+<p>112 – National Emergency Helpline</p>
+<p>108 – Ambulance (availability varies)</p>
+<p class="small">फक्त वास्तविक आपत्कालीन परिस्थितीत वापरा.</p>
 </div>
 
 <div class="card">
-<div class="heading">SOS CONFIRMATION DEMO</div>
-<p class="small">This is a demo interface. It does not send SMS, share GPS or contact anyone automatically.</p>
-<button onclick="showSOS()">OPEN SOS DEMO</button>
-<div id="sosPanel" style="display:none">
-<p class="status">SOS DEMO READY</p>
-<p>Choose a real emergency helpline only if there is a genuine emergency.</p>
-<button class="secondary" onclick="closeSOS()">CLOSE DEMO</button>
-</div>
+<div class="heading">DASHBOARD STATUS</div>
+<p id="dashboardStatus">System Ready</p>
+<button class="secondary" onclick="checkStatus()">CHECK STATUS</button>
 </div>
 
 <footer>
-VRUSHA RIDE AI V1.5<br>
+VRUSHA RIDE AI V1.6<br>
 Made & Developed by Vrushabh Parteti<br>
 Prototype – Not a certified safety system
 </footer>
 
 <script>
 let watchID=null;
+let recognition=null;
 let tripActive=false;
-let tripStart=null;
+let tripStart=0;
 let timer=null;
 let totalDistance=0;
 let previousPoint=null;
@@ -133,60 +108,112 @@ function speak(message){
  if(!("speechSynthesis" in window))return;
  speechSynthesis.cancel();
  let msg=new SpeechSynthesisUtterance(message);
- msg.lang="en-IN";
+ msg.lang="mr-IN";
  speechSynthesis.speak(msg);
 }
-function stopVoice(){
- if("speechSynthesis" in window)speechSynthesis.cancel();
- document.getElementById("voiceStatus").innerText="Voice Stopped";
+
+function startListening(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){
+  document.getElementById("voiceStatus").innerText="Voice recognition supported नाही.";
+  return;
+ }
+ if(recognition)recognition.abort();
+ recognition=new SR();
+ recognition.lang="mr-IN";
+ recognition.continuous=false;
+ recognition.interimResults=false;
+
+ recognition.onstart=()=>{
+  document.getElementById("voiceStatus").innerText="ऐकत आहे...";
+ };
+ recognition.onresult=(event)=>{
+  let command=event.results[0][0].transcript.toLowerCase();
+  document.getElementById("voiceStatus").innerText="तुम्ही म्हणालात: "+command;
+  handleCommand(command);
+ };
+ recognition.onerror=()=>{
+  document.getElementById("voiceStatus").innerText="Voice Error. पुन्हा प्रयत्न करा.";
+ };
+ recognition.onend=()=>{};
+ recognition.start();
 }
+
+function stopListening(){
+ if(recognition)recognition.abort();
+ if("speechSynthesis" in window)speechSynthesis.cancel();
+ document.getElementById("voiceStatus").innerText="Voice बंद केला.";
+}
+
+function handleCommand(command){
+ if(command.includes("नमस्कार")||command.includes("hello")){
+  speak("नमस्कार! मी वृुषा राइड ए आय आहे.");
+ }else if(command.includes("स्पीड")||command.includes("speed")){
+  let s=document.getElementById("speed").innerText;
+  speak("सध्याचा GPS स्पीड "+s+" किलोमीटर प्रति तास आहे.");
+ }else if(command.includes("जीपीएस")||command.includes("gps")){
+  speak(document.getElementById("gpsStatus").innerText);
+ }else if(command.includes("प्रवास")||command.includes("trip")){
+  speak(document.getElementById("tripStatus").innerText);
+ }else if(command.includes("सुरक्षा")||command.includes("safety")){
+  speak("कृपया वाहतुकीचे नियम पाळा. फोन वापरू नका.");
+ }else if(command.includes("बंद")||command.includes("stop")){
+  speak("ठीक आहे.");
+ }else{
+  speak("माफ करा, मला समजले नाही. पुन्हा बोला.");
+ }
+}
+
 function connectGPS(){
  if(!navigator.geolocation){
-  document.getElementById("gpsStatus").innerText="GPS not supported";
+  document.getElementById("gpsStatus").innerText="GPS supported नाही.";
   return;
  }
  if(watchID!==null)return;
- document.getElementById("gpsStatus").innerText="Connecting GPS...";
+ document.getElementById("gpsStatus").innerText="GPS Connecting...";
  watchID=navigator.geolocation.watchPosition(pos=>{
-  document.getElementById("gpsStatus").innerText="GPS: Connected";
-  let speed=pos.coords.speed;
+  document.getElementById("gpsStatus").innerText="GPS Connected";
+  let s=pos.coords.speed;
   document.getElementById("speed").innerText=
-   speed===null?"--":(speed*3.6).toFixed(1);
-  if(tripActive && pos.coords.accuracy<=30){
-   let now=Date.now();
-   if(now-lastPointTime>=5000){
-    let point={lat:pos.coords.latitude,lon:pos.coords.longitude};
-    if(previousPoint){
-     let d=distanceBetween(previousPoint,point);
-     if(d<0.5)totalDistance+=d;
-    }
-    previousPoint=point;
-    lastPointTime=now;
-    document.getElementById("distance").innerText=totalDistance.toFixed(2)+" km";
+   s===null?"--":(s*3.6).toFixed(1);
+
+  if(tripActive && pos.coords.accuracy<=30 && Date.now()-lastPointTime>=5000){
+   let p={lat:pos.coords.latitude,lon:pos.coords.longitude};
+   if(previousPoint){
+    let d=distanceBetween(previousPoint,p);
+    if(d<0.5)totalDistance+=d;
    }
+   previousPoint=p;
+   lastPointTime=Date.now();
+   document.getElementById("distance").innerText=totalDistance.toFixed(2)+" km";
   }
  },err=>{
-  document.getElementById("gpsStatus").innerText="GPS error: "+err.message;
+  document.getElementById("gpsStatus").innerText="GPS Error: "+err.message;
  },{enableHighAccuracy:true,maximumAge:1000,timeout:15000});
 }
+
 function stopGPS(){
  if(watchID!==null){
   navigator.geolocation.clearWatch(watchID);
   watchID=null;
  }
- document.getElementById("gpsStatus").innerText="GPS: Stopped";
+ document.getElementById("gpsStatus").innerText="GPS Stopped";
  document.getElementById("speed").innerText="--";
 }
+
 function distanceBetween(a,b){
  const R=6371,rad=x=>x*Math.PI/180;
- let dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon);
- let x=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;
+ let x=Math.sin(rad(b.lat-a.lat)/2)**2+
+ Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*
+ Math.sin(rad(b.lon-a.lon)/2)**2;
  return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
 }
+
 function formatTime(s){
- let h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;
+ let h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;
  return [h,m,sec].map(n=>String(n).padStart(2,"0")).join(":");
 }
+
 function startTrip(){
  if(tripActive)return;
  tripActive=true;
@@ -195,70 +222,78 @@ function startTrip(){
  previousPoint=null;
  lastPointTime=0;
  document.getElementById("distance").innerText="0.00 km";
- document.getElementById("tripStatus").innerText="Trip Active";
+ document.getElementById("tripStatus").innerText="प्रवास सुरू";
  timer=setInterval(()=>{
   document.getElementById("duration").innerText=formatTime(Math.floor((Date.now()-tripStart)/1000));
  },1000);
- speak("Demo trip started.");
+ speak("प्रवास सुरू झाला.");
 }
+
 function endTrip(){
  if(!tripActive)return;
  tripActive=false;
  clearInterval(timer);
  let duration=formatTime(Math.floor((Date.now()-tripStart)/1000));
  document.getElementById("duration").innerText=duration;
- document.getElementById("tripStatus").innerText="Trip Ended";
- let summary={duration:duration,distance:totalDistance.toFixed(2),date:new Date().toLocaleString()};
- try{localStorage.setItem("vrushaLastTrip",JSON.stringify(summary));}catch(e){}
- showLastTrip(summary);
- speak("Demo trip ended.");
+ document.getElementById("tripStatus").innerText="प्रवास संपला";
+ let t={duration:duration,distance:totalDistance.toFixed(2),date:new Date().toLocaleString()};
+ try{localStorage.setItem("vrushaLastTrip",JSON.stringify(t));}catch(e){}
+ showLastTrip(t);
+ speak("प्रवास संपला.");
 }
+
 function showLastTrip(t){
  document.getElementById("lastDuration").innerText="Duration: "+t.duration;
  document.getElementById("lastDistance").innerText="Distance: "+t.distance+" km";
  document.getElementById("lastDate").innerText="Date: "+t.date;
 }
+
+function createContacts(){
+ let html="";
+ for(let i=1;i<=3;i++){
+  html+='<p>Contact '+i+'</p><input id="name'+i+'" placeholder="Name"><input id="phone'+i+'" type="tel" maxlength="10" placeholder="10 digit mobile number">';
+ }
+ document.getElementById("contacts").innerHTML=html;
+}
 function saveContacts(){
- let contacts=[];
+ let list=[];
  for(let i=1;i<=3;i++){
   let name=document.getElementById("name"+i).value.trim();
   let phone=document.getElementById("phone"+i).value.trim();
-  if(name==="" && phone==="")continue;
-  if(name==="" || !/^[6-9][0-9]{9}$/.test(phone)){
-   document.getElementById("contactStatus").innerText="Check contact "+i+": enter a name and valid 10-digit mobile number.";
+  if(name===""&&phone==="")continue;
+  if(!name||!/^[6-9][0-9]{9}$/.test(phone)){
+   document.getElementById("contactStatus").innerText="Contact "+i+" तपासा.";
    return;
   }
-  contacts.push({name:name,phone:phone});
+  list.push({name,phone});
  }
  try{
-  localStorage.setItem("vrushaContacts",JSON.stringify(contacts));
-  document.getElementById("contactStatus").innerText="Contacts saved on this browser.";
+  localStorage.setItem("vrushaContacts",JSON.stringify(list));
+  document.getElementById("contactStatus").innerText="Contacts Saved!";
  }catch(e){
-  document.getElementById("contactStatus").innerText="Could not save contacts.";
+  document.getElementById("contactStatus").innerText="Save failed.";
  }
 }
-function loadContacts(){
+function loadData(){
+ createContacts();
  try{
-  let contacts=JSON.parse(localStorage.getItem("vrushaContacts")||"[]");
-  contacts.forEach((c,i)=>{
+  let list=JSON.parse(localStorage.getItem("vrushaContacts")||"[]");
+  list.forEach((c,i)=>{
    document.getElementById("name"+(i+1)).value=c.name;
    document.getElementById("phone"+(i+1)).value=c.phone;
   });
-  let saved=localStorage.getItem("vrushaLastTrip");
-  if(saved)showLastTrip(JSON.parse(saved));
+  let t=localStorage.getItem("vrushaLastTrip");
+  if(t)showLastTrip(JSON.parse(t));
  }catch(e){}
 }
-function callNumber(number){
- window.location.href="tel:"+number;
+function checkStatus(){
+ let gps=document.getElementById("gpsStatus").innerText;
+ let trip=document.getElementById("tripStatus").innerText;
+ document.getElementById("dashboardStatus").innerText=
+  gps+" | "+trip;
+ speak("डॅशबोर्ड तयार आहे.");
 }
-function showSOS(){
- document.getElementById("sosPanel").style.display="block";
- speak("SOS demonstration screen opened. No alert has been sent.");
-}
-function closeSOS(){
- document.getElementById("sosPanel").style.display="none";
-}
-loadContacts();
+loadData();
 </script>
 </body>
 </html>
