@@ -3,146 +3,192 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VRUSHA RIDE AI</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080808;color:white;font-family:Arial;padding:18px}
-header{text-align:center;padding:18px}
-h1{color:#ff3030;letter-spacing:2px}
-.sub{color:#999;font-size:12px}
-.card{background:#171717;border:1px solid #333;border-radius:16px;padding:18px;margin:15px 0}
-button{width:100%;padding:14px;margin-top:10px;border:0;border-radius:10px;background:#ed2929;color:white;font-size:15px;font-weight:bold}
-.dark{background:#303030}
-.green{color:#36d399}
-.info{color:#aaa;font-size:13px}
+body{
+ margin:0;background:#080808;color:white;
+ font-family:Arial,sans-serif;padding:18px;
+}
+header{text-align:center;padding:15px}
+h1{color:#ff3030;font-size:27px}
+.subtitle{color:#aaa;font-size:13px}
+.card{
+ background:#171717;border:1px solid #333;
+ border-radius:15px;padding:18px;margin:15px 0;
+}
+.heading{color:#ff4545;font-size:14px}
+.speed{
+ font-size:55px;font-weight:bold;
+ text-align:center;margin:12px;
+}
+.unit{text-align:center;color:#aaa}
+button{
+ width:100%;padding:14px;margin-top:10px;
+ border:0;border-radius:9px;
+ background:#e32636;color:white;
+ font-size:15px;font-weight:bold;
+}
+.secondary{background:#333}
+.status{color:#00df8b}
+.warning{color:#ff5555}
+footer{text-align:center;color:#777;font-size:12px;margin:25px 0}
 </style>
 </head>
 <body>
+
 <header>
 <h1>VRUSHA RIDE AI</h1>
-<div class="sub">SMART MOTORCYCLE SAFETY ASSISTANT</div>
+<div class="subtitle">SMART MOTORCYCLE ASSISTANT</div>
+<p class="status">● SYSTEM ONLINE</p>
 </header>
 
 <div class="card">
-<h3>● SYSTEM STATUS</h3>
-<p class="green">APP ONLINE</p>
-<p class="info">Honda Shine | Version 1.2</p>
+<div class="heading">GPS SPEED MONITOR</div>
+<div class="speed" id="speed">--</div>
+<div class="unit">KM / H</div>
+<p id="gpsStatus">GPS: Not Connected</p>
+<button onclick="connectGPS()">CONNECT GPS</button>
+<button class="secondary" onclick="stopGPS()">STOP GPS</button>
 </div>
 
 <div class="card">
-<h3>📍 GPS TRACKING</h3>
-<p id="gps">GPS Disconnected</p>
-<button onclick="gps()">CONNECT GPS</button>
+<div class="heading">SPEED REMINDER</div>
+<p>Reminder threshold: 40 km/h</p>
+<p id="alert">Waiting for GPS data...</p>
+<p class="subtitle">GPS speed is approximate and may be unavailable or inaccurate.</p>
 </div>
 
 <div class="card">
-<h3>🤖 VRUSHA AI ASSISTANT</h3>
-<p id="ai">Namaskar! I am Vrusha AI.</p>
-<button onclick="listen()">🎤 TALK TO AI</button>
-<button class="dark" onclick="stopAI()">STOP ASSISTANT</button>
-<p class="info">Try: Hello AI, Location, Safety Status, Stop.</p>
+<div class="heading">AI VOICE ASSISTANT</div>
+<p id="voiceStatus">Assistant Ready</p>
+<button onclick="speak('Hello! VRUSHA RIDE AI is ready.')">TEST AI VOICE</button>
+<button class="secondary" onclick="stopVoice()">STOP VOICE</button>
 </div>
 
 <div class="card">
-<h3>⚡ SPEED MONITOR</h3>
-<p id="speed">Waiting for GPS</p>
-<p class="info">GPS speed estimate only.</p>
+<div class="heading">TRIP STATUS</div>
+<p id="tripStatus">Trip: Not Started</p>
+<button onclick="startTrip()">START DEMO</button>
+<button class="secondary" onclick="endTrip()">END DEMO</button>
 </div>
 
 <div class="card">
-<h3>🚨 EMERGENCY SOS</h3>
-<p class="info">Demo only. No emergency message sent.</p>
-<button onclick="sos()">TEST SOS</button>
-<p id="sos"></p>
+<div class="heading">EMERGENCY SOS</div>
+<p class="subtitle">Demo only. No emergency message is sent.</p>
+<button onclick="sosDemo()">TEST SOS DEMO</button>
+<p id="sosStatus"></p>
 </div>
 
-<div class="card">
-<h3>🛣️ ROAD SAFETY</h3>
-<p id="road">No verified road hazard data connected.</p>
-</div>
-
-<p class="info" style="text-align:center">MADE BY VRUSHABH PARTETI</p>
+<footer>
+VRUSHA RIDE AI V1.3<br>
+Made & Developed by Vrushabh Parteti<br>
+Prototype – Not a certified safety system
+</footer>
 
 <script>
-let watchId=null;
-let recognition=null;
+let watchID = null;
+let tripActive = false;
+let lastAlert = 0;
 
-function say(text){
- document.getElementById("ai").innerText=text;
- if("speechSynthesis" in window){
+function speak(message){
+ if(!("speechSynthesis" in window)){
+  document.getElementById("voiceStatus").innerText =
+  "Voice not supported in this browser";
+  return;
+ }
  speechSynthesis.cancel();
- let msg=new SpeechSynthesisUtterance(text);
- msg.lang="mr-IN";
+ let msg = new SpeechSynthesisUtterance(message);
+ msg.lang = "en-IN";
  speechSynthesis.speak(msg);
- }
+ document.getElementById("voiceStatus").innerText =
+ "AI Voice Active";
 }
 
-function gps(){
- if(!navigator.geolocation){
- say("GPS is not supported.");
- return;
- }
- document.getElementById("gps").innerText="Getting location...";
- navigator.geolocation.getCurrentPosition(p=>{
- document.getElementById("gps").innerText=
- "Latitude: "+p.coords.latitude.toFixed(6)+
- "\nLongitude: "+p.coords.longitude.toFixed(6);
- document.getElementById("speed").innerText=
- p.coords.speed===null?"Speed unavailable":
- (p.coords.speed*3.6).toFixed(1)+" km/h";
- say("GPS location मिळाले आहे.");
- },()=>{
- say("Location permission तपासा.");
- });
-}
-
-function listen(){
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){
- say("Speech recognition is not supported in this browser.");
- return;
- }
- if(recognition) recognition.abort();
- recognition=new SR();
- recognition.lang="mr-IN";
- recognition.continuous=false;
- recognition.interimResults=false;
-
- recognition.onresult=e=>{
- let command=e.results[0][0].transcript.toLowerCase();
- document.getElementById("ai").innerText="You said: "+command;
- handleCommand(command);
- };
- recognition.onerror=()=>{
- say("आवाज समजला नाही. पुन्हा प्रयत्न करा.");
- };
- recognition.start();
- document.getElementById("ai").innerText="Listening...";
-}
-
-function handleCommand(c){
- if(c.includes("location")||c.includes("gps")){
- say("GPS साठी Connect GPS बटन दाबा.");
- }else if(c.includes("safety")||c.includes("सुरक्षा")){
- say("Safety dashboard online आहे. Road hazard data जोडलेला नाही.");
- }else if(c.includes("hello")||c.includes("नमस्कार")){
- say("नमस्कार! मी Vrusha AI. तुमची मदत करण्यासाठी तयार आहे.");
- }else if(c.includes("stop")||c.includes("बंद")){
- stopAI();
- }else{
- say("माफ करा, ही command समजली नाही.");
- }
-}
-
-function stopAI(){
- if(recognition) recognition.abort();
+function stopVoice(){
  if("speechSynthesis" in window) speechSynthesis.cancel();
- document.getElementById("ai").innerText="Assistant stopped.";
+ document.getElementById("voiceStatus").innerText =
+ "Voice Stopped";
 }
 
-function sos(){
- document.getElementById("sos").innerText="SOS DEMO. No message sent.";
+function connectGPS(){
+ if(!navigator.geolocation){
+  document.getElementById("gpsStatus").innerText =
+  "GPS not supported";
+  return;
+ }
+ if(watchID !== null) return;
+
+ document.getElementById("gpsStatus").innerText =
+ "Connecting GPS...";
+
+ watchID = navigator.geolocation.watchPosition(
+  function(position){
+   let speed = position.coords.speed;
+   document.getElementById("gpsStatus").innerText =
+   "GPS: Connected";
+
+   if(speed === null || !Number.isFinite(speed)){
+    document.getElementById("speed").innerText = "--";
+    return;
+   }
+
+   let kmh = speed * 3.6;
+   document.getElementById("speed").innerText =
+   kmh.toFixed(1);
+
+   if(kmh > 40){
+    document.getElementById("alert").innerText =
+    "Reminder threshold crossed";
+    document.getElementById("alert").className =
+    "warning";
+
+    if(Date.now() - lastAlert > 15000){
+     speak("Speed reminder. Please follow the road speed limit.");
+     lastAlert = Date.now();
+    }
+   }else{
+    document.getElementById("alert").innerText =
+    "No reminder";
+    document.getElementById("alert").className =
+    "status";
+   }
+  },
+  function(error){
+   document.getElementById("gpsStatus").innerText =
+   "GPS error: " + error.message;
+  },
+  {enableHighAccuracy:true,maximumAge:1000,timeout:15000}
+ );
+}
+
+function stopGPS(){
+ if(watchID !== null){
+  navigator.geolocation.clearWatch(watchID);
+  watchID = null;
+ }
+ document.getElementById("gpsStatus").innerText =
+ "GPS: Stopped";
+ document.getElementById("speed").innerText = "--";
+}
+
+function startTrip(){
+ tripActive = true;
+ document.getElementById("tripStatus").innerText =
+ "Trip: Demo Started";
+}
+
+function endTrip(){
+ tripActive = false;
+ document.getElementById("tripStatus").innerText =
+ "Trip: Demo Ended";
+}
+
+function sosDemo(){
+ document.getElementById("sosStatus").innerText =
+ "SOS Demo Activated – No message sent.";
+ speak("This is only an SOS demonstration.");
 }
 </script>
 </body>
