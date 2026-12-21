@@ -5,11 +5,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080b12">
-<title>VRUSHA RIDE AI V1.8</title>
+<title>VRUSHA RIDE AI V1.9</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:15px;background:#080b12;color:white;font-family:Arial}
+body{margin:0;padding:12px;background:#080b12;color:white;font-family:Arial}
 header{text-align:center;padding:15px}
 h1{color:#ff3535}
 .online,.status{color:#00df8b}
@@ -29,6 +29,7 @@ input{width:100%;padding:12px;margin-top:8px;background:#252c38;color:white;bord
 #map{height:350px;width:100%;border-radius:12px;background:#151b27}
 .history-item{background:#252c38;padding:10px;border-radius:8px;margin-top:7px;display:flex;justify-content:space-between;gap:8px;font-size:13px}
 .history-time{color:#aaa;font-size:11px}
+audio{width:100%;margin-top:12px}
 footer{text-align:center;color:#777;font-size:12px;margin:25px 0}
 </style>
 </head>
@@ -37,7 +38,7 @@ footer{text-align:center;color:#777;font-size:12px;margin:25px 0}
 <header>
 <h1>VRUSHA RIDE AI</h1>
 <p>SMART MOTORCYCLE ASSISTANT</p>
-<p class="online">● SYSTEM ONLINE – V1.8</p>
+<p class="online">● SYSTEM ONLINE – V1.9</p>
 </header>
 
 <div class="card">
@@ -45,12 +46,13 @@ footer{text-align:center;color:#777;font-size:12px;margin:25px 0}
 <div class="grid" style="margin-top:14px">
 <div class="stat"><span>GPS STATUS</span><strong id="miniGPS">OFFLINE</strong></div>
 <div class="stat"><span>TRIP STATUS</span><strong id="miniTrip">STOPPED</strong></div>
+<div class="stat"><span>BLUETOOTH</span><strong id="miniBT">READY</strong></div>
+<div class="stat"><span>MUSIC</span><strong id="miniMusic">STOPPED</strong></div>
 </div>
 </div>
 
 <div class="card">
 <div class="heading">DARK NAVIGATION MAP</div>
-<p class="small">Connect GPS करून आपले Location पाहा.</p>
 <div id="map"></div>
 <p id="mapStatus" class="small">Map Loading...</p>
 <button onclick="connectGPS()">MY LOCATION</button>
@@ -58,11 +60,11 @@ footer{text-align:center;color:#777;font-size:12px;margin:25px 0}
 <button class="secondary" onclick="zoomIn()">ZOOM IN +</button>
 <button class="secondary" onclick="zoomOut()">ZOOM OUT -</button>
 </div>
-<p class="heading" style="margin-top:20px">DESTINATION SEARCH</p>
+<p class="heading">DESTINATION SEARCH</p>
 <input id="destination" placeholder="गाव / शहर / ठिकाण">
 <button onclick="searchDestination()">SEARCH DESTINATION</button>
 <button class="secondary" onclick="openNavigation()">OPEN GOOGLE MAPS NAVIGATION</button>
-<p class="small">Map data © OpenStreetMap contributors. Internet आवश्यक.</p>
+<p class="small">Map data © OpenStreetMap contributors.</p>
 </div>
 
 <div class="card">
@@ -80,12 +82,11 @@ footer{text-align:center;color:#777;font-size:12px;margin:25px 0}
 <button onclick="startListening()">🎤 TALK TO AI</button>
 <button class="secondary" onclick="speak('नमस्कार! मी वृुषा राइड ए आय आहे.')">TEST VOICE</button>
 <button class="secondary" onclick="stopListening()">STOP LISTENING</button>
-<p class="small">Microphone Permission आवश्यक आहे.</p>
 </div>
 
 <div class="card">
 <div class="heading">VOICE COMMAND HISTORY</div>
-<div id="historyList"><p class="small">अजून कोणतीही कमांड नाही.</p></div>
+<div id="historyList"></div>
 <button class="danger" onclick="clearHistory()">CLEAR HISTORY</button>
 </div>
 
@@ -108,8 +109,40 @@ footer{text-align:center;color:#777;font-size:12px;margin:25px 0}
 </div>
 
 <div class="card">
+<div class="heading">BLUETOOTH DEVICE MANAGER</div>
+<p id="btStatus">Bluetooth: Ready</p>
+<button onclick="connectBluetooth()">SELECT BLUETOOTH DEVICE</button>
+<button class="secondary" onclick="disconnectBluetooth()">DISCONNECT</button>
+<p class="small">Browser Bluetooth support आणि device permissions आवश्यक आहेत. Device selection म्हणजे pairing किंवा audio connection ची हमी नाही.</p>
+</div>
+
+<div class="card">
+<div class="heading">SMART MUSIC PLAYER</div>
+<p id="musicStatus">Music Player Ready</p>
+<input id="musicFile" type="file" accept="audio/*">
+<audio id="audioPlayer" controls></audio>
+<div class="grid">
+<button onclick="playMusic()">▶ PLAY</button>
+<button class="secondary" onclick="pauseMusic()">Ⅱ PAUSE</button>
+</div>
+<div class="grid">
+<button class="secondary" onclick="previousMusic()">⏮ RESTART</button>
+<button class="secondary" onclick="nextMusic()">⏭ NEXT</button>
+</div>
+<p class="small">Music controls फक्त या Player मधील निवडलेल्या audio file साठी आहेत.</p>
+</div>
+
+<div class="card">
+<div class="heading">CALLING INTERFACE</div>
+<p class="small">फोन नंबर टाकून फोनच्या Dialer मध्ये Call सुरू करण्यासाठी उघडा.</p>
+<input id="callNumber" type="tel" maxlength="10" placeholder="10 digit mobile number">
+<button onclick="makeCall()">📞 OPEN PHONE DIALER</button>
+<p id="callStatus" class="status"></p>
+<p class="small">Call करण्यापूर्वी नंबर तपासा. प्रत्यक्ष Call फोनवरून confirm करावा लागेल.</p>
+</div>
+
+<div class="card">
 <div class="heading">EMERGENCY CONTACTS</div>
-<p class="small">Contacts या ब्राउझरमध्ये सेव्ह होतील.</p>
 <div id="contacts"></div>
 <button onclick="saveContacts()">SAVE CONTACTS</button>
 <p id="contactStatus" class="status"></p>
@@ -121,7 +154,6 @@ footer{text-align:center;color:#777;font-size:12px;margin:25px 0}
 <p>108 – Ambulance (availability varies)</p>
 <button onclick="callNumber('112')">CALL 112</button>
 <button class="secondary" onclick="callNumber('108')">CALL 108</button>
-<p class="small">SOS Demo कोणताही संदेश पाठवत नाही.</p>
 <button class="danger" onclick="sosDemo()">SOS DEMO</button>
 </div>
 
@@ -132,7 +164,7 @@ footer{text-align:center;color:#777;font-size:12px;margin:25px 0}
 </div>
 
 <footer>
-VRUSHA RIDE AI V1.8<br>
+VRUSHA RIDE AI V1.9<br>
 Made & Developed by Vrushabh Parteti<br>
 Prototype – Not a certified safety system
 </footer>
@@ -143,337 +175,267 @@ let watchID=null,recognition=null;
 let tripActive=false,tripStart=0,timer=null;
 let totalDistance=0,previousPoint=null,lastPointTime=0;
 let map=null,userMarker=null,destinationMarker=null;
-let currentLocation=null;
+let currentLocation=null,bluetoothDevice=null;
+
+const $=id=>document.getElementById(id);
 
 function initMap(){
- if(!window.L){
-  document.getElementById("mapStatus").innerText="Map library load झाली नाही. Internet तपासा.";
-  return;
- }
+ if(!window.L){$("mapStatus").innerText="Map library load failed.";return;}
  map=L.map("map").setView([20.59,78.96],5);
-
  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{
-  attribution:'&copy; OpenStreetMap &copy; CARTO',
-  maxZoom:19
+  attribution:'&copy; OpenStreetMap &copy; CARTO',maxZoom:19
  }).addTo(map);
-
- document.getElementById("mapStatus").innerText="Dark Map Ready";
+ $("mapStatus").innerText="Dark Map Ready";
 }
-
-function zoomIn(){if(map)map.zoomIn()}
-function zoomOut(){if(map)map.zoomOut()}
+function zoomIn(){if(map)map.zoomIn();}
+function zoomOut(){if(map)map.zoomOut();}
 
 function updateMapLocation(lat,lon){
  if(!map)return;
  currentLocation={lat,lon};
-
  if(!userMarker){
   userMarker=L.circleMarker([lat,lon],{
-   radius:9,color:"#ffffff",weight:3,
-   fillColor:"#268cff",fillOpacity:1
+   radius:9,color:"#fff",weight:3,fillColor:"#268cff",fillOpacity:1
   }).addTo(map).bindPopup("Your GPS Location");
- }else{
-  userMarker.setLatLng([lat,lon]);
- }
-
+ }else userMarker.setLatLng([lat,lon]);
  map.setView([lat,lon],16);
- document.getElementById("mapStatus").innerText="Current Location Updated";
+ $("mapStatus").innerText="Current Location Updated";
 }
 
 async function searchDestination(){
- let place=document.getElementById("destination").value.trim();
- if(!place){
-  alert("Destination लिहा.");
-  return;
- }
-
- document.getElementById("mapStatus").innerText="Searching...";
-
+ let place=$("destination").value.trim();
+ if(!place){alert("Destination लिहा.");return;}
+ $("mapStatus").innerText="Searching...";
  try{
-  let url="https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(place);
-  let response=await fetch(url);
-  if(!response.ok)throw new Error("Search failed");
+  let response=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(place));
+  if(!response.ok)throw Error();
   let results=await response.json();
-
-  if(!results.length){
-   document.getElementById("mapStatus").innerText="Destination सापडले नाही.";
-   return;
-  }
-
-  let lat=Number(results[0].lat);
-  let lon=Number(results[0].lon);
-
-  if(!Number.isFinite(lat)||!Number.isFinite(lon))throw new Error("Invalid location");
-
+  if(!results.length){$("mapStatus").innerText="Destination सापडले नाही.";return;}
+  let lat=Number(results[0].lat),lon=Number(results[0].lon);
+  if(!Number.isFinite(lat)||!Number.isFinite(lon))throw Error();
   if(destinationMarker)map.removeLayer(destinationMarker);
-
-  destinationMarker=L.marker([lat,lon]).addTo(map)
-   .bindPopup(results[0].display_name).openPopup();
-
+  destinationMarker=L.marker([lat,lon]).addTo(map).bindPopup(results[0].display_name).openPopup();
   map.setView([lat,lon],14);
-  document.getElementById("mapStatus").innerText="Destination Found";
- }catch(e){
-  document.getElementById("mapStatus").innerText="Search unavailable. पुन्हा प्रयत्न करा.";
- }
+  $("mapStatus").innerText="Destination Found";
+ }catch(e){$("mapStatus").innerText="Search unavailable. पुन्हा प्रयत्न करा.";}
 }
 
 function openNavigation(){
- let place=document.getElementById("destination").value.trim();
- let url;
-
+ let place=$("destination").value.trim();
  if(place){
-  url="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(place)+"&travelmode=driving";
+  window.open("https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(place)+"&travelmode=driving","_blank");
  }else if(currentLocation){
-  url="https://www.google.com/maps/search/?api=1&query="+currentLocation.lat+","+currentLocation.lon;
- }else{
-  alert("आधी Destination लिहा किंवा GPS Connect करा.");
-  return;
- }
-
- window.open(url,"_blank");
+  window.open("https://www.google.com/maps/search/?api=1&query="+currentLocation.lat+","+currentLocation.lon,"_blank");
+ }else alert("आधी Destination लिहा किंवा GPS Connect करा.");
 }
 
 function speak(message){
  if(!("speechSynthesis" in window))return;
  speechSynthesis.cancel();
  let msg=new SpeechSynthesisUtterance(message);
- msg.lang="mr-IN";
- speechSynthesis.speak(msg);
+ msg.lang="mr-IN";speechSynthesis.speak(msg);
 }
 
 function addHistory(command){
  let history=[];
- try{history=JSON.parse(localStorage.getItem("vrushaVoiceHistory")||"[]")}catch(e){}
+ try{history=JSON.parse(localStorage.getItem("vrushaVoiceHistory")||"[]");}catch(e){}
  history.unshift({command,time:new Date().toLocaleTimeString()});
- history=history.slice(0,20);
- try{localStorage.setItem("vrushaVoiceHistory",JSON.stringify(history))}catch(e){}
+ try{localStorage.setItem("vrushaVoiceHistory",JSON.stringify(history.slice(0,20)));}catch(e){}
  showHistory();
 }
-
 function showHistory(){
  let history=[];
- try{history=JSON.parse(localStorage.getItem("vrushaVoiceHistory")||"[]")}catch(e){}
- let box=document.getElementById("historyList");
- box.innerHTML="";
- if(!history.length){
-  box.innerHTML='<p class="small">अजून कोणतीही कमांड नाही.</p>';
-  return;
- }
+ try{history=JSON.parse(localStorage.getItem("vrushaVoiceHistory")||"[]");}catch(e){}
+ $("historyList").innerHTML="";
+ if(!history.length){$("historyList").innerHTML='<p class="small">अजून कोणतीही कमांड नाही.</p>';return;}
  history.forEach(item=>{
-  let row=document.createElement("div");
-  row.className="history-item";
-  let command=document.createElement("span");
-  command.textContent=item.command;
-  let time=document.createElement("span");
-  time.className="history-time";
-  time.textContent=item.time;
-  row.append(command,time);
-  box.appendChild(row);
+  let row=document.createElement("div");row.className="history-item";
+  let a=document.createElement("span");a.textContent=item.command;
+  let b=document.createElement("span");b.className="history-time";b.textContent=item.time;
+  row.append(a,b);$("historyList").appendChild(row);
  });
 }
-
 function clearHistory(){
- try{localStorage.removeItem("vrushaVoiceHistory")}catch(e){}
- showHistory();
- document.getElementById("voiceStatus").innerText="History Clear झाली.";
+ try{localStorage.removeItem("vrushaVoiceHistory");}catch(e){}
+ showHistory();$("voiceStatus").innerText="History Clear झाली.";
 }
 
 function startListening(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){
-  document.getElementById("voiceStatus").innerText="Voice recognition supported नाही.";
-  return;
- }
+ if(!SR){$("voiceStatus").innerText="Voice recognition supported नाही.";return;}
  if(recognition)recognition.abort();
- recognition=new SR();
- recognition.lang="mr-IN";
- recognition.continuous=false;
- recognition.interimResults=false;
- recognition.onstart=()=>document.getElementById("voiceStatus").innerText="ऐकत आहे...";
+ recognition=new SR();recognition.lang="mr-IN";
+ recognition.continuous=false;recognition.interimResults=false;
+ recognition.onstart=()=>$("voiceStatus").innerText="ऐकत आहे...";
  recognition.onresult=e=>{
   let command=e.results[0][0].transcript.toLowerCase();
-  document.getElementById("voiceStatus").innerText="तुम्ही म्हणालात: "+command;
-  addHistory(command);
-  handleCommand(command);
+  $("voiceStatus").innerText="तुम्ही म्हणालात: "+command;
+  addHistory(command);handleCommand(command);
  };
- recognition.onerror=()=>document.getElementById("voiceStatus").innerText="Voice Error. पुन्हा प्रयत्न करा.";
+ recognition.onerror=()=>$("voiceStatus").innerText="Voice Error. पुन्हा प्रयत्न करा.";
  recognition.start();
 }
-
 function stopListening(){
  if(recognition)recognition.abort();
  if("speechSynthesis" in window)speechSynthesis.cancel();
- document.getElementById("voiceStatus").innerText="Voice बंद केला.";
+ $("voiceStatus").innerText="Voice बंद केला.";
 }
-
 function handleCommand(command){
- if(command.includes("नमस्कार")||command.includes("hello")){
-  speak("नमस्कार! मी वृुषा राइड ए आय आहे.");
- }else if(command.includes("स्पीड")||command.includes("speed")){
-  speak("सध्याचा GPS स्पीड "+document.getElementById("speed").innerText+" किलोमीटर प्रति तास आहे.");
- }else if(command.includes("जीपीएस")||command.includes("gps")){
-  speak(document.getElementById("gpsStatus").innerText);
- }else if(command.includes("प्रवास")||command.includes("trip")){
-  speak(document.getElementById("tripStatus").innerText);
- }else if(command.includes("सुरक्षा")||command.includes("safety")){
-  speak("कृपया वाहतुकीचे नियम पाळा. फोन वापरू नका.");
- }else if(command.includes("बंद")||command.includes("stop")){
-  speak("ठीक आहे.");
- }else{
-  speak("माफ करा, मला समजले नाही. पुन्हा बोला.");
- }
+ if(command.includes("नमस्कार")||command.includes("hello"))speak("नमस्कार! मी वृुषा राइड ए आय आहे.");
+ else if(command.includes("स्पीड")||command.includes("speed"))speak("सध्याचा GPS स्पीड "+$("speed").innerText+" किलोमीटर प्रति तास आहे.");
+ else if(command.includes("जीपीएस")||command.includes("gps"))speak($("gpsStatus").innerText);
+ else if(command.includes("प्रवास")||command.includes("trip"))speak($("tripStatus").innerText);
+ else if(command.includes("सुरक्षा")||command.includes("safety"))speak("कृपया वाहतुकीचे नियम पाळा. फोन वापरू नका.");
+ else speak("माफ करा, मला समजले नाही. पुन्हा बोला.");
 }
 
 function connectGPS(){
- if(!navigator.geolocation){
-  document.getElementById("gpsStatus").innerText="GPS supported नाही.";
-  return;
- }
+ if(!navigator.geolocation){$("gpsStatus").innerText="GPS supported नाही.";return;}
  if(watchID!==null)return;
-
- document.getElementById("gpsStatus").innerText="GPS Connecting...";
-
+ $("gpsStatus").innerText="GPS Connecting...";
  watchID=navigator.geolocation.watchPosition(pos=>{
   let lat=pos.coords.latitude,lon=pos.coords.longitude;
-  document.getElementById("gpsStatus").innerText="GPS Connected";
-  document.getElementById("miniGPS").innerText="CONNECTED";
+  $("gpsStatus").innerText="GPS Connected";$("miniGPS").innerText="CONNECTED";
   updateMapLocation(lat,lon);
-
   let s=pos.coords.speed;
-  document.getElementById("speed").innerText=s===null?"--":(s*3.6).toFixed(1);
-
+  $("speed").innerText=s===null?"--":(s*3.6).toFixed(1);
   if(tripActive&&pos.coords.accuracy<=30&&Date.now()-lastPointTime>=5000){
    let p={lat,lon};
-   if(previousPoint){
-    let d=distanceBetween(previousPoint,p);
-    if(d<0.5)totalDistance+=d;
-   }
-   previousPoint=p;
-   lastPointTime=Date.now();
-   document.getElementById("distance").innerText=totalDistance.toFixed(2)+" km";
+   if(previousPoint){let d=distanceBetween(previousPoint,p);if(d<0.5)totalDistance+=d;}
+   previousPoint=p;lastPointTime=Date.now();
+   $("distance").innerText=totalDistance.toFixed(2)+" km";
   }
  },err=>{
-  document.getElementById("gpsStatus").innerText="GPS Error: "+err.message;
-  document.getElementById("miniGPS").innerText="ERROR";
+  $("gpsStatus").innerText="GPS Error: "+err.message;$("miniGPS").innerText="ERROR";
  },{enableHighAccuracy:true,maximumAge:1000,timeout:15000});
 }
-
 function stopGPS(){
- if(watchID!==null){
-  navigator.geolocation.clearWatch(watchID);
-  watchID=null;
- }
- document.getElementById("gpsStatus").innerText="GPS Stopped";
- document.getElementById("speed").innerText="--";
- document.getElementById("miniGPS").innerText="OFFLINE";
+ if(watchID!==null){navigator.geolocation.clearWatch(watchID);watchID=null;}
+ $("gpsStatus").innerText="GPS Stopped";$("speed").innerText="--";$("miniGPS").innerText="OFFLINE";
 }
-
 function distanceBetween(a,b){
  const R=6371,rad=x=>x*Math.PI/180;
- let x=Math.sin(rad(b.lat-a.lat)/2)**2+
- Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*
- Math.sin(rad(b.lon-a.lon)/2)**2;
+ let x=Math.sin(rad(b.lat-a.lat)/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(rad(b.lon-a.lon)/2)**2;
  return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
 }
-
 function formatTime(s){
  let h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;
  return [h,m,sec].map(n=>String(n).padStart(2,"0")).join(":");
 }
-
 function startTrip(){
  if(tripActive)return;
- tripActive=true;
- tripStart=Date.now();
- totalDistance=0;
- previousPoint=null;
- lastPointTime=0;
- document.getElementById("distance").innerText="0.00 km";
- document.getElementById("tripStatus").innerText="प्रवास सुरू";
- document.getElementById("miniTrip").innerText="ACTIVE";
- timer=setInterval(()=>{
-  document.getElementById("duration").innerText=formatTime(Math.floor((Date.now()-tripStart)/1000));
- },1000);
+ tripActive=true;tripStart=Date.now();totalDistance=0;previousPoint=null;lastPointTime=0;
+ $("distance").innerText="0.00 km";$("tripStatus").innerText="प्रवास सुरू";$("miniTrip").innerText="ACTIVE";
+ timer=setInterval(()=>$("duration").innerText=formatTime(Math.floor((Date.now()-tripStart)/1000)),1000);
  speak("प्रवास सुरू झाला.");
 }
-
 function endTrip(){
  if(!tripActive)return;
- tripActive=false;
- clearInterval(timer);
+ tripActive=false;clearInterval(timer);
  let duration=formatTime(Math.floor((Date.now()-tripStart)/1000));
- document.getElementById("duration").innerText=duration;
- document.getElementById("tripStatus").innerText="प्रवास संपला";
- document.getElementById("miniTrip").innerText="STOPPED";
+ $("duration").innerText=duration;$("tripStatus").innerText="प्रवास संपला";$("miniTrip").innerText="STOPPED";
  let t={duration,distance:totalDistance.toFixed(2),date:new Date().toLocaleString()};
- try{localStorage.setItem("vrushaLastTrip",JSON.stringify(t))}catch(e){}
- showLastTrip(t);
- speak("प्रवास संपला.");
+ try{localStorage.setItem("vrushaLastTrip",JSON.stringify(t));}catch(e){}
+ showLastTrip(t);speak("प्रवास संपला.");
 }
-
 function showLastTrip(t){
- document.getElementById("lastDuration").innerText="Duration: "+t.duration;
- document.getElementById("lastDistance").innerText="Distance: "+t.distance+" km";
- document.getElementById("lastDate").innerText="Date: "+t.date;
+ $("lastDuration").innerText="Duration: "+t.duration;
+ $("lastDistance").innerText="Distance: "+t.distance+" km";
+ $("lastDate").innerText="Date: "+t.date;
 }
 
+/* BLUETOOTH */
+async function connectBluetooth(){
+ if(!navigator.bluetooth){$("btStatus").innerText="Web Bluetooth supported नाही.";return;}
+ try{
+  bluetoothDevice=await navigator.bluetooth.requestDevice({acceptAllDevices:true});
+  $("btStatus").innerText="Selected: "+(bluetoothDevice.name||"Unknown Device");
+  $("miniBT").innerText="SELECTED";
+ }catch(e){$("btStatus").innerText="Device selection cancelled किंवा unavailable.";}
+}
+function disconnectBluetooth(){
+ if(bluetoothDevice&&bluetoothDevice.gatt&&bluetoothDevice.gatt.connected)bluetoothDevice.gatt.disconnect();
+ bluetoothDevice=null;$("btStatus").innerText="Bluetooth Disconnected";$("miniBT").innerText="READY";
+}
+
+/* MUSIC */
+$("musicFile").addEventListener("change",function(){
+ let file=this.files[0];if(!file)return;
+ let audio=$("audioPlayer");
+ if(audio.src.startsWith("blob:"))URL.revokeObjectURL(audio.src);
+ audio.src=URL.createObjectURL(file);
+ $("musicStatus").innerText="Selected: "+file.name;
+ $("miniMusic").innerText="READY";
+});
+function playMusic(){
+ if(!$("audioPlayer").src){$("musicStatus").innerText="आधी Audio File निवडा.";return;}
+ $("audioPlayer").play().then(()=>{
+  $("musicStatus").innerText="Playing";$("miniMusic").innerText="PLAYING";
+ }).catch(()=>$("musicStatus").innerText="Playback unavailable.");
+}
+function pauseMusic(){
+ $("audioPlayer").pause();$("musicStatus").innerText="Paused";$("miniMusic").innerText="PAUSED";
+}
+function previousMusic(){
+ $("audioPlayer").currentTime=0;
+}
+function nextMusic(){
+ $("musicStatus").innerText="पुढील गाण्यासाठी नवीन File निवडा.";
+}
+$("audioPlayer").addEventListener("ended",()=>{
+ $("musicStatus").innerText="Music Ended";$("miniMusic").innerText="STOPPED";
+});
+
+/* CALLING */
+function callNumber(number){
+ if(!/^(112|108|[6-9][0-9]{9})$/.test(number)){alert("कृपया योग्य नंबर तपासा.");return;}
+ window.location.href="tel:"+number;
+}
+function makeCall(){
+ let number=$("callNumber").value.trim();
+ if(!/^[6-9][0-9]{9}$/.test(number)){
+  $("callStatus").innerText="योग्य 10 digit mobile number टाका.";
+  return;
+ }
+ $("callStatus").innerText="Phone Dialer उघडत आहे...";
+ callNumber(number);
+}
+
+/* CONTACTS */
 function createContacts(){
  let html="";
  for(let i=1;i<=3;i++){
   html+='<p>Contact '+i+'</p><input id="name'+i+'" placeholder="Name"><input id="phone'+i+'" type="tel" maxlength="10" placeholder="10 digit mobile number">';
  }
- document.getElementById("contacts").innerHTML=html;
+ $("contacts").innerHTML=html;
 }
-
 function saveContacts(){
  let list=[];
  for(let i=1;i<=3;i++){
-  let name=document.getElementById("name"+i).value.trim();
-  let phone=document.getElementById("phone"+i).value.trim();
+  let name=$("name"+i).value.trim(),phone=$("phone"+i).value.trim();
   if(name===""&&phone==="")continue;
-  if(!name||!/^[6-9][0-9]{9}$/.test(phone)){
-   document.getElementById("contactStatus").innerText="Contact "+i+" तपासा.";
-   return;
-  }
+  if(!name||!/^[6-9][0-9]{9}$/.test(phone)){$("contactStatus").innerText="Contact "+i+" तपासा.";return;}
   list.push({name,phone});
  }
- try{
-  localStorage.setItem("vrushaContacts",JSON.stringify(list));
-  document.getElementById("contactStatus").innerText="Contacts Saved!";
- }catch(e){
-  document.getElementById("contactStatus").innerText="Save failed.";
- }
+ try{localStorage.setItem("vrushaContacts",JSON.stringify(list));$("contactStatus").innerText="Contacts Saved!";}
+ catch(e){$("contactStatus").innerText="Save failed.";}
 }
-
-function callNumber(number){window.location.href="tel:"+number}
-
 function sosDemo(){
  alert("SOS DEMO ONLY. कोणताही संदेश किंवा Location पाठवलेले नाही. वास्तविक आपत्कालीन परिस्थितीत 112 वापरा.");
 }
-
 function checkStatus(){
- document.getElementById("dashboardStatus").innerText=
- document.getElementById("gpsStatus").innerText+" | "+
- document.getElementById("tripStatus").innerText;
+ $("dashboardStatus").innerText=$("gpsStatus").innerText+" | "+$("tripStatus").innerText+" | "+$("btStatus").innerText+" | "+$("musicStatus").innerText;
  speak("डॅशबोर्ड तयार आहे.");
 }
-
 function loadData(){
  createContacts();
  try{
   let list=JSON.parse(localStorage.getItem("vrushaContacts")||"[]");
-  list.forEach((c,i)=>{
-   if(i<3){
-    document.getElementById("name"+(i+1)).value=c.name;
-    document.getElementById("phone"+(i+1)).value=c.phone;
-   }
-  });
-  let t=localStorage.getItem("vrushaLastTrip");
-  if(t)showLastTrip(JSON.parse(t));
+  list.forEach((c,i)=>{if(i<3){$("name"+(i+1)).value=c.name;$("phone"+(i+1)).value=c.phone;}});
+  let t=localStorage.getItem("vrushaLastTrip");if(t)showLastTrip(JSON.parse(t));
  }catch(e){}
  showHistory();
 }
-
 initMap();
 loadData();
 </script>
