@@ -5,27 +5,26 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080808">
-<title>VRUSHA RIDE AI V2.0</title>
+<title>VRUSHA RIDE AI V2.1</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
 *{box-sizing:border-box;scroll-behavior:smooth}
 body{margin:0;padding:12px 12px 85px;background:#080808;color:#fff;font-family:Arial,sans-serif}
-header{padding:20px 10px;text-align:center;background:linear-gradient(145deg,#191919,#090909);border:1px solid #292929;border-radius:20px;margin-bottom:15px}
+header{text-align:center;padding:20px 10px;background:linear-gradient(145deg,#191919,#090909);border:1px solid #292929;border-radius:20px;margin-bottom:15px}
 h1{color:#ff3030;font-size:27px;letter-spacing:2px;margin:5px}
 header p{color:#aaa;font-size:11px;letter-spacing:2px}
 .online,.status{color:#00e69a}
 .card{background:linear-gradient(145deg,#191919,#101010);border:1px solid #292929;border-radius:18px;padding:17px;margin:14px 0;box-shadow:0 5px 20px #0008}
 .heading{color:#ff4141;font-weight:bold;font-size:14px;letter-spacing:1px;margin-bottom:14px}
-button{width:100%;padding:13px;margin-top:9px;border:0;border-radius:10px;background:#e32636;color:white;font-weight:bold;font-size:13px;cursor:pointer}
-button:active{transform:scale(.98)}
+button{width:100%;padding:13px;margin-top:9px;border:0;border-radius:10px;background:#e32636;color:white;font-weight:bold;font-size:13px}
 .secondary{background:#292929;color:#eee;border:1px solid #444}
 .danger{background:#791c26}
 input{width:100%;padding:13px;margin-top:8px;background:#202020;color:white;border:1px solid #444;border-radius:9px}
 .small{font-size:11px;color:#999;line-height:1.5}
 .value{font-size:22px;font-weight:bold}
 .speedbox{text-align:center;padding:20px 10px;background:radial-gradient(circle,#351010,#111 70%);border:1px solid #692222;border-radius:18px}
-.speed{font-size:76px;color:#fff;font-weight:bold;letter-spacing:-3px;margin:8px}
+.speed{font-size:76px;color:#fff;font-weight:bold;margin:8px}
 .speedunit{color:#ff5555;letter-spacing:3px;font-size:12px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stat{background:#222;padding:14px 8px;border-radius:12px;text-align:center;border:1px solid #333}
@@ -37,11 +36,61 @@ input{width:100%;padding:13px;margin-top:8px;background:#202020;color:white;bord
 audio{width:100%;margin-top:12px}
 footer{text-align:center;color:#777;font-size:11px;margin:25px 0}
 .navbar{position:fixed;bottom:0;left:0;width:100%;background:#111;border-top:1px solid #333;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 3px;z-index:9999}
-.navbar button{background:transparent;color:#aaa;margin:0;padding:8px 1px;font-size:10px;border-radius:8px}
+.navbar button{background:transparent;color:#aaa;margin:0;padding:8px 1px;font-size:10px}
 .navbar button span{display:block;font-size:18px;margin-bottom:4px}
-.navbar button:active{color:#ff4141}
 .section-label{font-size:11px;color:#777;letter-spacing:2px;margin:22px 4px 8px}
 .redline{height:3px;width:45px;background:#ed303d;border-radius:5px;margin-top:7px}
+
+/* COMPASS */
+.compass-wrap{display:flex;justify-content:center;align-items:center;padding:12px 0}
+.compass{
+ width:240px;height:240px;border-radius:50%;
+ border:3px solid #8d2525;
+ background:radial-gradient(circle,#262626,#101010 70%);
+ position:relative;box-shadow:0 0 25px #9e171744,inset 0 0 20px #000;
+}
+.compass-inner{
+ position:absolute;inset:13px;border:1px solid #555;
+ border-radius:50%;
+}
+.direction{
+ position:absolute;font-weight:bold;font-size:18px;
+ transform:translate(-50%,-50%);
+}
+.north{top:12%;left:50%;color:#ff4141}
+.east{top:50%;left:88%;color:#fff}
+.south{top:88%;left:50%;color:#fff}
+.west{top:50%;left:12%;color:#fff}
+.compass-needle{
+ position:absolute;top:50%;left:50%;
+ width:5px;height:145px;
+ transform:translate(-50%,-50%) rotate(0deg);
+ transform-origin:50% 50%;
+ transition:transform .15s linear;
+}
+.compass-needle:before{
+ content:"";position:absolute;top:0;left:0;
+ border-left:9px solid transparent;
+ border-right:9px solid transparent;
+ border-bottom:65px solid #ff3030;
+ transform:translateX(-6px);
+}
+.compass-needle:after{
+ content:"";position:absolute;top:65px;left:0;
+ border-left:9px solid transparent;
+ border-right:9px solid transparent;
+ border-top:65px solid #aaa;
+ transform:translateX(-6px);
+}
+.compass-center{
+ position:absolute;top:50%;left:50%;
+ width:17px;height:17px;border-radius:50%;
+ background:#ff3030;border:3px solid white;
+ transform:translate(-50%,-50%);z-index:2;
+}
+.compass-info{text-align:center;margin-top:8px}
+.degree{font-size:36px;font-weight:bold;color:#ff4141}
+.direction-name{font-size:17px;color:white;margin-top:4px}
 </style>
 </head>
 
@@ -50,24 +99,47 @@ footer{text-align:center;color:#777;font-size:11px;margin:25px 0}
 <header id="home">
 <h1>VRUSHA RIDE AI</h1>
 <p>PREMIUM SMART MOTORCYCLE ASSISTANT</p>
-<p class="online">● SYSTEM ONLINE — V2.0</p>
+<p class="online">● SYSTEM ONLINE — V2.1</p>
 </header>
 
 <div class="card">
 <div class="heading">LIVE RIDE DASHBOARD<div class="redline"></div></div>
-
 <div class="speedbox">
 <div class="small">CURRENT GPS SPEED</div>
 <div class="speed" id="speed">--</div>
 <div class="speedunit">KM / H</div>
 </div>
-
 <div class="grid" style="margin-top:12px">
 <div class="stat"><span>GPS STATUS</span><strong id="miniGPS">OFFLINE</strong></div>
 <div class="stat"><span>TRIP STATUS</span><strong id="miniTrip">STOPPED</strong></div>
 <div class="stat"><span>BLUETOOTH</span><strong id="miniBT">READY</strong></div>
 <div class="stat"><span>MUSIC</span><strong id="miniMusic">STOPPED</strong></div>
 </div>
+</div>
+
+<div class="section-label">LIVE COMPASS</div>
+
+<div class="card" id="compass">
+<div class="heading">DIGITAL DIRECTION FINDER</div>
+<div class="compass-wrap">
+<div class="compass">
+<div class="compass-inner"></div>
+<div class="direction north">N</div>
+<div class="direction east">E</div>
+<div class="direction south">S</div>
+<div class="direction west">W</div>
+<div class="compass-needle" id="compassNeedle"></div>
+<div class="compass-center"></div>
+</div>
+</div>
+<div class="compass-info">
+<div class="degree"><span id="headingDegree">--</span>°</div>
+<div class="direction-name" id="headingDirection">Compass Offline</div>
+<p id="compassStatus" class="small">Compass सुरू करण्यासाठी बटण दाबा.</p>
+</div>
+<button onclick="startCompass()">START LIVE COMPASS</button>
+<button class="secondary" onclick="stopCompass()">STOP COMPASS</button>
+<p class="small">Compass साठी फोनमध्ये orientation sensor आवश्यक आहे. फोन सपाट आणि स्थिर ठेवा. काही फोनमध्ये sensor उपलब्ध नसू शकतो.</p>
 </div>
 
 <div class="section-label">NAVIGATION SYSTEM</div>
@@ -185,7 +257,7 @@ footer{text-align:center;color:#777;font-size:11px;margin:25px 0}
 </div>
 
 <footer>
-VRUSHA RIDE AI V2.0<br>
+VRUSHA RIDE AI V2.1<br>
 Made & Developed by Vrushabh Parteti<br>
 Prototype — Not a certified safety system
 </footer>
@@ -206,6 +278,7 @@ let tripActive=false,tripStart=0,timer=null;
 let totalDistance=0,previousPoint=null,lastPointTime=0;
 let map=null,userMarker=null,destinationMarker=null;
 let currentLocation=null,bluetoothDevice=null;
+let compassActive=false;
 
 const $=id=>document.getElementById(id);
 
@@ -213,6 +286,67 @@ function goTo(id){
  $(id).scrollIntoView({behavior:"smooth",block:"start"});
 }
 
+/* COMPASS */
+function getDirection(degree){
+ const directions=["उत्तर","ईशान्य","पूर्व","आग्नेय","दक्षिण","नैऋत्य","पश्चिम","वायव्य"];
+ return directions[Math.round(degree/45)%8];
+}
+
+function handleOrientation(event){
+ let heading=null;
+
+ if(typeof event.webkitCompassHeading==="number"){
+  heading=event.webkitCompassHeading;
+ }else if(typeof event.alpha==="number"){
+  heading=(360-event.alpha)%360;
+ }
+
+ if(heading===null||!Number.isFinite(heading)){
+  $("compassStatus").innerText="या फोनमध्ये Compass Heading उपलब्ध नाही.";
+  return;
+ }
+
+ heading=(heading+360)%360;
+ $("headingDegree").innerText=Math.round(heading);
+ $("headingDirection").innerText=getDirection(heading);
+ $("compassNeedle").style.transform=
+  "translate(-50%,-50%) rotate("+heading+"deg)";
+ $("compassStatus").innerText="Live Compass Active";
+}
+
+async function startCompass(){
+ if(!window.DeviceOrientationEvent){
+  $("compassStatus").innerText="या Browser मध्ये Compass Sensor उपलब्ध नाही.";
+  return;
+ }
+
+ try{
+  if(typeof DeviceOrientationEvent.requestPermission==="function"){
+   let permission=await DeviceOrientationEvent.requestPermission();
+   if(permission!=="granted"){
+    $("compassStatus").innerText="Sensor Permission मिळाली नाही.";
+    return;
+   }
+  }
+
+  window.addEventListener("deviceorientation",handleOrientation,true);
+  compassActive=true;
+  $("compassStatus").innerText="Sensor सुरू आहे. फोन हलके फिरवून पाहा.";
+ }catch(e){
+  $("compassStatus").innerText="Compass सुरू करता आला नाही.";
+ }
+}
+
+function stopCompass(){
+ window.removeEventListener("deviceorientation",handleOrientation,true);
+ compassActive=false;
+ $("headingDegree").innerText="--";
+ $("headingDirection").innerText="Compass Offline";
+ $("compassNeedle").style.transform="translate(-50%,-50%) rotate(0deg)";
+ $("compassStatus").innerText="Compass बंद आहे.";
+}
+
+/* MAP */
 function initMap(){
  if(!window.L){
   $("mapStatus").innerText="Map library load failed.";
@@ -286,6 +420,7 @@ function openNavigation(){
  }
 }
 
+/* VOICE */
 function speak(message){
  if(!("speechSynthesis" in window))return;
  speechSynthesis.cancel();
@@ -369,7 +504,7 @@ function handleCommand(command){
  else if(command.includes("स्पीड")||command.includes("speed"))
   speak("सध्याचा GPS स्पीड "+$("speed").innerText+" किलोमीटर प्रति तास आहे.");
  else if(command.includes("जीपीएस")||command.includes("gps"))
-  speak($("gpsStatus")?.innerText||"GPS स्थिती उपलब्ध नाही.");
+  speak($("gpsStatus").innerText);
  else if(command.includes("प्रवास")||command.includes("trip"))
   speak($("tripStatus").innerText);
  else if(command.includes("सुरक्षा")||command.includes("safety"))
@@ -378,6 +513,7 @@ function handleCommand(command){
   speak("माफ करा, मला समजले नाही. पुन्हा बोला.");
 }
 
+/* GPS */
 function connectGPS(){
  if(!navigator.geolocation){
   $("gpsStatus").innerText="GPS supported नाही.";
@@ -431,6 +567,7 @@ function distanceBetween(a,b){
  return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
 }
 
+/* TRIP */
 function formatTime(s){
  let h=Math.floor(s/3600),
  m=Math.floor(s%3600/60),
@@ -609,4 +746,30 @@ function checkStatus(){
  $("dashboardStatus").innerText=
  $("gpsStatus").innerText+" | "+
  $("tripStatus").innerText+" | "+
- $(
+ $("btStatus").innerText+" | "+
+ $("musicStatus").innerText;
+ speak("डॅशबोर्ड तयार आहे.");
+}
+
+function loadData(){
+ createContacts();
+ try{
+  let list=JSON.parse(localStorage.getItem("vrushaContacts")||"[]");
+  list.forEach((c,i)=>{
+   if(i<3){
+    $("name"+(i+1)).value=c.name;
+    $("phone"+(i+1)).value=c.phone;
+   }
+  });
+  let t=localStorage.getItem("vrushaLastTrip");
+  if(t)showLastTrip(JSON.parse(t));
+ }catch(e){}
+ showHistory();
+}
+
+initMap();
+loadData();
+</script>
+
+</body>
+</html>
