@@ -3,772 +3,530 @@
 <html lang="mr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080808">
-<title>VRUSHA RIDE AI V2.1</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<title>VRUSHA RIDE AI V2.2</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
-*{box-sizing:border-box;scroll-behavior:smooth}
-body{margin:0;padding:12px 12px 85px;background:#080808;color:#fff;font-family:Arial,sans-serif}
-header{text-align:center;padding:20px 10px;background:linear-gradient(145deg,#191919,#090909);border:1px solid #292929;border-radius:20px;margin-bottom:15px}
-h1{color:#ff3030;font-size:27px;letter-spacing:2px;margin:5px}
-header p{color:#aaa;font-size:11px;letter-spacing:2px}
-.online,.status{color:#00e69a}
-.card{background:linear-gradient(145deg,#191919,#101010);border:1px solid #292929;border-radius:18px;padding:17px;margin:14px 0;box-shadow:0 5px 20px #0008}
-.heading{color:#ff4141;font-weight:bold;font-size:14px;letter-spacing:1px;margin-bottom:14px}
-button{width:100%;padding:13px;margin-top:9px;border:0;border-radius:10px;background:#e32636;color:white;font-weight:bold;font-size:13px}
-.secondary{background:#292929;color:#eee;border:1px solid #444}
-.danger{background:#791c26}
-input{width:100%;padding:13px;margin-top:8px;background:#202020;color:white;border:1px solid #444;border-radius:9px}
-.small{font-size:11px;color:#999;line-height:1.5}
-.value{font-size:22px;font-weight:bold}
-.speedbox{text-align:center;padding:20px 10px;background:radial-gradient(circle,#351010,#111 70%);border:1px solid #692222;border-radius:18px}
-.speed{font-size:76px;color:#fff;font-weight:bold;margin:8px}
-.speedunit{color:#ff5555;letter-spacing:3px;font-size:12px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:#222;padding:14px 8px;border-radius:12px;text-align:center;border:1px solid #333}
-.stat span{font-size:10px;color:#aaa;letter-spacing:1px}
-.stat strong{display:block;margin-top:8px;color:#fff;font-size:15px;overflow-wrap:anywhere}
-#map{height:320px;width:100%;border-radius:13px;background:#151515;border:1px solid #333}
-.history-item{background:#252525;padding:11px;border-radius:9px;margin-top:7px;display:flex;justify-content:space-between;gap:8px;font-size:13px}
-.history-time{color:#999;font-size:11px}
-audio{width:100%;margin-top:12px}
-footer{text-align:center;color:#777;font-size:11px;margin:25px 0}
-.navbar{position:fixed;bottom:0;left:0;width:100%;background:#111;border-top:1px solid #333;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 3px;z-index:9999}
-.navbar button{background:transparent;color:#aaa;margin:0;padding:8px 1px;font-size:10px}
-.navbar button span{display:block;font-size:18px;margin-bottom:4px}
-.section-label{font-size:11px;color:#777;letter-spacing:2px;margin:22px 4px 8px}
-.redline{height:3px;width:45px;background:#ed303d;border-radius:5px;margin-top:7px}
-
-/* COMPASS */
-.compass-wrap{display:flex;justify-content:center;align-items:center;padding:12px 0}
+*{box-sizing:border-box}
+body{
+ margin:0;padding:12px 12px 90px;
+ background:#080808;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ text-align:center;padding:18px 8px;
+ background:linear-gradient(135deg,#171717,#300900);
+ border:1px solid #333;border-radius:18px;
+}
+header h1{margin:0;color:#ff3030;font-size:25px}
+header p{color:#aaa;font-size:12px}
+.version{color:#ff4545;font-size:11px}
+.card{
+ background:#151515;border:1px solid #303030;
+ border-radius:17px;padding:15px;margin-top:13px;
+}
+.heading{font-size:16px;font-weight:bold;margin-bottom:12px}
+.red{color:#ff3838}
+button{
+ border:0;border-radius:11px;padding:12px;
+ background:#e52626;color:white;font-weight:bold;
+ margin:4px;cursor:pointer;
+}
+button.secondary{background:#292929;border:1px solid #444}
+button.green{background:#087d42}
+input{
+ width:100%;padding:13px;margin:6px 0;
+ border-radius:10px;border:1px solid #444;
+ background:#090909;color:white;
+}
+.grid{
+ display:grid;grid-template-columns:1fr 1fr;gap:9px;
+}
+.stat{
+ background:#202020;border-radius:13px;
+ padding:13px;text-align:center;
+}
+.stat small{color:#aaa}
+.stat strong{display:block;font-size:23px;color:#ff4545;margin-top:6px}
+#map{
+ height:280px;width:100%;border-radius:13px;
+ background:#222;
+}
 .compass{
- width:240px;height:240px;border-radius:50%;
- border:3px solid #8d2525;
- background:radial-gradient(circle,#262626,#101010 70%);
- position:relative;box-shadow:0 0 25px #9e171744,inset 0 0 20px #000;
+ width:190px;height:190px;border-radius:50%;
+ border:5px solid #444;margin:15px auto;
+ background:radial-gradient(#252525,#080808);
+ position:relative;display:flex;
+ align-items:center;justify-content:center;
 }
-.compass-inner{
- position:absolute;inset:13px;border:1px solid #555;
- border-radius:50%;
+.compass:before{
+ content:"N";position:absolute;top:9px;
+ color:#ff3535;font-weight:bold;
 }
-.direction{
- position:absolute;font-weight:bold;font-size:18px;
- transform:translate(-50%,-50%);
+.needle{
+ width:5px;height:115px;position:absolute;
+ transform-origin:center;
 }
-.north{top:12%;left:50%;color:#ff4141}
-.east{top:50%;left:88%;color:#fff}
-.south{top:88%;left:50%;color:#fff}
-.west{top:50%;left:12%;color:#fff}
-.compass-needle{
- position:absolute;top:50%;left:50%;
- width:5px;height:145px;
- transform:translate(-50%,-50%) rotate(0deg);
- transform-origin:50% 50%;
- transition:transform .15s linear;
+.needle:before{
+ content:"";display:block;width:5px;height:57px;
+ background:#ff2929;border-radius:5px;
 }
-.compass-needle:before{
- content:"";position:absolute;top:0;left:0;
- border-left:9px solid transparent;
- border-right:9px solid transparent;
- border-bottom:65px solid #ff3030;
- transform:translateX(-6px);
+.needle:after{
+ content:"";display:block;width:5px;height:57px;
+ background:#ddd;border-radius:5px;
 }
-.compass-needle:after{
- content:"";position:absolute;top:65px;left:0;
- border-left:9px solid transparent;
- border-right:9px solid transparent;
- border-top:65px solid #aaa;
- transform:translateX(-6px);
+.degree{font-size:23px;font-weight:bold;z-index:2}
+.status{color:#aaa;font-size:12px}
+footer{text-align:center;color:#777;padding:20px;font-size:12px}
+nav{
+ position:fixed;bottom:0;left:0;width:100%;
+ background:#111;border-top:1px solid #333;
+ display:flex;justify-content:space-around;
+ padding:10px 3px;z-index:999;
 }
-.compass-center{
- position:absolute;top:50%;left:50%;
- width:17px;height:17px;border-radius:50%;
- background:#ff3030;border:3px solid white;
- transform:translate(-50%,-50%);z-index:2;
-}
-.compass-info{text-align:center;margin-top:8px}
-.degree{font-size:36px;font-weight:bold;color:#ff4141}
-.direction-name{font-size:17px;color:white;margin-top:4px}
+nav button{background:transparent;color:#ddd;font-size:11px;margin:0;padding:9px 5px}
 </style>
 </head>
 
 <body>
 
-<header id="home">
-<h1>VRUSHA RIDE AI</h1>
-<p>PREMIUM SMART MOTORCYCLE ASSISTANT</p>
-<p class="online">● SYSTEM ONLINE — V2.1</p>
+<header>
+ <h1>VRUSHA RIDE AI</h1>
+ <p>SMART RIDE • SMART JOURNEY</p>
+ <div class="version">VERSION 2.2 PREMIUM</div>
 </header>
 
 <div class="card">
-<div class="heading">LIVE RIDE DASHBOARD<div class="redline"></div></div>
-<div class="speedbox">
-<div class="small">CURRENT GPS SPEED</div>
-<div class="speed" id="speed">--</div>
-<div class="speedunit">KM / H</div>
-</div>
-<div class="grid" style="margin-top:12px">
-<div class="stat"><span>GPS STATUS</span><strong id="miniGPS">OFFLINE</strong></div>
-<div class="stat"><span>TRIP STATUS</span><strong id="miniTrip">STOPPED</strong></div>
-<div class="stat"><span>BLUETOOTH</span><strong id="miniBT">READY</strong></div>
-<div class="stat"><span>MUSIC</span><strong id="miniMusic">STOPPED</strong></div>
-</div>
-</div>
-
-<div class="section-label">LIVE COMPASS</div>
-
-<div class="card" id="compass">
-<div class="heading">DIGITAL DIRECTION FINDER</div>
-<div class="compass-wrap">
-<div class="compass">
-<div class="compass-inner"></div>
-<div class="direction north">N</div>
-<div class="direction east">E</div>
-<div class="direction south">S</div>
-<div class="direction west">W</div>
-<div class="compass-needle" id="compassNeedle"></div>
-<div class="compass-center"></div>
-</div>
-</div>
-<div class="compass-info">
-<div class="degree"><span id="headingDegree">--</span>°</div>
-<div class="direction-name" id="headingDirection">Compass Offline</div>
-<p id="compassStatus" class="small">Compass सुरू करण्यासाठी बटण दाबा.</p>
-</div>
-<button onclick="startCompass()">START LIVE COMPASS</button>
-<button class="secondary" onclick="stopCompass()">STOP COMPASS</button>
-<p class="small">Compass साठी फोनमध्ये orientation sensor आवश्यक आहे. फोन सपाट आणि स्थिर ठेवा. काही फोनमध्ये sensor उपलब्ध नसू शकतो.</p>
-</div>
-
-<div class="section-label">NAVIGATION SYSTEM</div>
-
-<div class="card" id="navigation">
-<div class="heading">DARK NAVIGATION MAP</div>
-<div id="map"></div>
-<p id="mapStatus" class="small">Map Loading...</p>
-<button onclick="connectGPS()">📍 MY LOCATION</button>
-<div class="grid">
-<button class="secondary" onclick="zoomIn()">ZOOM IN +</button>
-<button class="secondary" onclick="zoomOut()">ZOOM OUT -</button>
-</div>
-<p class="heading" style="margin-top:18px">DESTINATION SEARCH</p>
-<input id="destination" placeholder="गाव / शहर / ठिकाण">
-<button onclick="searchDestination()">SEARCH DESTINATION</button>
-<button class="secondary" onclick="openNavigation()">OPEN GOOGLE MAPS NAVIGATION</button>
-<p class="small">Map data © OpenStreetMap contributors.</p>
-</div>
-
-<div class="section-label">RIDE MANAGEMENT</div>
-
-<div class="card" id="trip">
-<div class="heading">SMART TRIP MANAGER</div>
-<p id="tripStatus" class="value">प्रवास सुरू नाही</p>
-<div class="grid">
-<div class="stat"><span>DURATION</span><strong id="duration">00:00:00</strong></div>
-<div class="stat"><span>DISTANCE</span><strong id="distance">0.00 km</strong></div>
-</div>
-<button onclick="startTrip()">START TRIP</button>
-<button class="secondary" onclick="endTrip()">END TRIP</button>
+ <div class="heading">🏁 Live Ride Dashboard</div>
+ <div class="grid">
+  <div class="stat">
+   <small>LIVE SPEED</small>
+   <strong id="speed">0.0</strong>
+   <small>KM/H</small>
+  </div>
+  <div class="stat">
+   <small>GPS STATUS</small>
+   <strong id="gps">OFF</strong>
+   <small id="gpsInfo">Waiting for GPS</small>
+  </div>
+  <div class="stat">
+   <small>DISTANCE</small>
+   <strong id="distance">0.00</strong>
+   <small>KM</small>
+  </div>
+  <div class="stat">
+   <small>COMPASS</small>
+   <strong id="direction">--</strong>
+   <small id="degrees">0°</small>
+  </div>
+ </div>
+ <button onclick="startGPS()">📍 Start GPS</button>
+ <button class="secondary" onclick="stopGPS()">Stop GPS</button>
 </div>
 
 <div class="card">
-<div class="heading">LAST TRIP SUMMARY</div>
-<p id="lastDuration">Duration: --</p>
-<p id="lastDistance">Distance: --</p>
-<p id="lastDate">Date: --</p>
-</div>
-
-<div class="section-label">CONNECTIVITY & ENTERTAINMENT</div>
-
-<div class="card" id="music">
-<div class="heading">SMART MUSIC PLAYER</div>
-<p id="musicStatus">Music Player Ready</p>
-<input id="musicFile" type="file" accept="audio/*">
-<audio id="audioPlayer" controls></audio>
-<div class="grid">
-<button onclick="playMusic()">▶ PLAY</button>
-<button class="secondary" onclick="pauseMusic()">Ⅱ PAUSE</button>
-</div>
-<div class="grid">
-<button class="secondary" onclick="previousMusic()">⏮ RESTART</button>
-<button class="secondary" onclick="nextMusic()">⏭ NEXT</button>
-</div>
-<p class="small">फक्त निवडलेल्या Audio File साठी Music Controls उपलब्ध आहेत.</p>
+ <div class="heading">🗺️ Live Navigation Map</div>
+ <div id="map"></div>
+ <input id="destination" placeholder="Enter destination">
+ <button onclick="navigate()">Navigate with Google Maps</button>
+ <button class="secondary" onclick="myLocation()">My Location</button>
+ <p class="status">Map आणि GPS साठी Internet व Location permission आवश्यक.</p>
 </div>
 
 <div class="card">
-<div class="heading">BLUETOOTH DEVICE MANAGER</div>
-<p id="btStatus">Bluetooth: Ready</p>
-<button onclick="connectBluetooth()">SELECT BLUETOOTH DEVICE</button>
-<button class="secondary" onclick="disconnectBluetooth()">DISCONNECT</button>
-<p class="small">Device selection म्हणजे pairing किंवा audio connection ची हमी नाही.</p>
-</div>
-
-<div class="card" id="calling">
-<div class="heading">CALLING INTERFACE</div>
-<p class="small">फोन नंबर टाकून फोनच्या Dialer मध्ये उघडा.</p>
-<input id="callNumber" type="tel" maxlength="10" placeholder="10 digit mobile number">
-<button onclick="makeCall()">📞 OPEN PHONE DIALER</button>
-<p id="callStatus" class="status"></p>
-<p class="small">प्रत्यक्ष Call फोनवरून confirm करावा लागेल.</p>
-</div>
-
-<div class="section-label">VOICE INTELLIGENCE</div>
-
-<div class="card" id="voice">
-<div class="heading">MARATHI AI VOICE ASSISTANT</div>
-<p id="voiceStatus">सहाय्यक तयार आहे.</p>
-<button onclick="startListening()">🎤 TALK TO AI</button>
-<button class="secondary" onclick="speak('नमस्कार! मी वृुषा राइड ए आय आहे.')">TEST VOICE</button>
-<button class="secondary" onclick="stopListening()">STOP LISTENING</button>
+ <div class="heading">🧭 Digital Compass</div>
+ <div class="compass">
+  <div class="needle" id="needle"></div>
+  <div class="degree" id="compassDegree">0°</div>
+ </div>
+ <div style="text-align:center">
+  <h3 id="compassDirection" class="red">उत्तर</h3>
+  <button onclick="startCompass()">Start Compass</button>
+  <button class="secondary" onclick="stopCompass()">Stop</button>
+ </div>
+ <p class="status" id="compassStatus">Compass sensor waiting</p>
 </div>
 
 <div class="card">
-<div class="heading">VOICE COMMAND HISTORY</div>
-<div id="historyList"></div>
-<button class="danger" onclick="clearHistory()">CLEAR HISTORY</button>
-</div>
-
-<div class="section-label">SAFETY & EMERGENCY</div>
-
-<div class="card" id="safety">
-<div class="heading">EMERGENCY CONTACTS</div>
-<div id="contacts"></div>
-<button onclick="saveContacts()">SAVE CONTACTS</button>
-<p id="contactStatus" class="status"></p>
+ <div class="heading">🎙️ Voice Assistant</div>
+ <p id="voiceStatus" class="status">मराठीत बोलण्यासाठी बटण दाबा.</p>
+ <button onclick="startVoice()">🎤 Speak Now</button>
+ <button class="secondary" onclick="speak('नमस्कार! VRUSHA RIDE AI मध्ये आपले स्वागत आहे.')">Test Voice</button>
+ <div id="voiceResult" class="status"></div>
 </div>
 
 <div class="card">
-<div class="heading">INDIA EMERGENCY HELPLINES</div>
-<p>112 — National Emergency Helpline</p>
-<p>108 — Ambulance (availability varies)</p>
-<button onclick="callNumber('112')">CALL 112</button>
-<button class="secondary" onclick="callNumber('108')">CALL 108</button>
-<button class="danger" onclick="sosDemo()">SOS DEMO</button>
-<p class="small">SOS Demo कोणताही संदेश किंवा Location पाठवत नाही.</p>
+ <div class="heading">🛣️ Trip Manager</div>
+ <div class="grid">
+  <div class="stat">
+   <small>TRIP TIME</small>
+   <strong id="tripTime">00:00</strong>
+  </div>
+  <div class="stat">
+   <small>TRIP STATUS</small>
+   <strong id="tripStatus">STOP</strong>
+  </div>
+ </div>
+ <button class="green" onclick="startTrip()">Start Trip</button>
+ <button onclick="endTrip()">End Trip</button>
+ <button class="secondary" onclick="resetTrip()">Reset Trip</button>
 </div>
 
 <div class="card">
-<div class="heading">SYSTEM STATUS</div>
-<p id="dashboardStatus">System Ready</p>
-<button class="secondary" onclick="checkStatus()">CHECK STATUS</button>
+ <div class="heading">📞 Calling Interface</div>
+ <input id="phone" type="tel" placeholder="Enter mobile number">
+ <button onclick="callNumber()">Open Phone Dialer</button>
+ <p class="status">Call करण्यापूर्वी नंबर तपासा. कॉल फोनवरून तुम्हालाच सुरू करावा लागेल.</p>
+</div>
+
+<div class="card">
+ <div class="heading">🚨 Emergency Contacts</div>
+ <input id="contactName" placeholder="Contact name">
+ <input id="contactNumber" type="tel" placeholder="Mobile number">
+ <button onclick="saveContact()">Save Contact</button>
+ <div id="contacts"></div>
+ <hr style="border-color:#333">
+ <button onclick="emergencyCall('112')">Emergency 112</button>
+ <button class="secondary" onclick="emergencyCall('108')">Ambulance 108</button>
+ <p class="status">ही बटणे फोन डायलर उघडतात. SOS संदेश किंवा लोकेशन आपोआप पाठवले जात नाही.</p>
+</div>
+
+<div class="card">
+ <div class="heading">🎵 Music Player</div>
+ <input type="file" id="audioFile" accept="audio/*">
+ <audio id="player" controls style="width:100%;margin-top:10px"></audio>
+ <p class="status">तुमच्या फोनमधील निवडलेली Audio File प्ले होईल.</p>
+</div>
+
+<div class="card">
+ <div class="heading">🔵 Bluetooth Devices</div>
+ <button onclick="connectBluetooth()">Find Bluetooth Device</button>
+ <p id="bluetoothStatus" class="status">Bluetooth device selection available on supported browsers.</p>
+</div>
+
+<div class="card">
+ <div class="heading">⚙️ App Information</div>
+ <p>App: VRUSHA RIDE AI</p>
+ <p>Version: V2.2 Premium</p>
+ <p>Developer: Vrushabh Parteti</p>
+ <p class="status">GPS, Compass आणि Bluetooth सुविधा फोन व ब्राउजरच्या सपोर्टवर अवलंबून आहेत.</p>
 </div>
 
 <footer>
-VRUSHA RIDE AI V2.1<br>
-Made & Developed by Vrushabh Parteti<br>
-Prototype — Not a certified safety system
+ VRUSHA RIDE AI • V2.2 PREMIUM<br>
+ Made & Developed by Vrushabh Parteti
 </footer>
 
-<nav class="navbar">
-<button onclick="goTo('home')"><span>⌂</span>HOME</button>
-<button onclick="goTo('navigation')"><span>⌖</span>MAP</button>
-<button onclick="goTo('trip')"><span>◷</span>TRIP</button>
-<button onclick="goTo('music')"><span>♫</span>MUSIC</button>
-<button onclick="goTo('safety')"><span>✚</span>SAFETY</button>
+<nav>
+ <button onclick="goTo('map')">🗺️ Map</button>
+ <button onclick="goTo('speed')">🏁 Ride</button>
+ <button onclick="goTo('compassDegree')">🧭 Compass</button>
+ <button onclick="goTo('voiceStatus')">🎙️ Voice</button>
+ <button onclick="goTo('contacts')">🚨 SOS</button>
 </nav>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
-let watchID=null,recognition=null;
-let tripActive=false,tripStart=0,timer=null;
-let totalDistance=0,previousPoint=null,lastPointTime=0;
-let map=null,userMarker=null,destinationMarker=null;
-let currentLocation=null,bluetoothDevice=null;
-let compassActive=false;
+/* MAP */
+const map=L.map('map').setView([20.75,78.60],13);
 
-const $=id=>document.getElementById(id);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
+ attribution:'© OpenStreetMap © CARTO',
+ maxZoom:19
+}).addTo(map);
 
-function goTo(id){
- $(id).scrollIntoView({behavior:"smooth",block:"start"});
+let marker=null;
+let currentLat=null,currentLon=null;
+let watchID=null,lastPosition=null,totalDistance=0;
+
+function startGPS(){
+ if(!navigator.geolocation){
+  alert('GPS supported नाही');return;
+ }
+ document.getElementById('gps').textContent='...';
+ watchID=navigator.geolocation.watchPosition(pos=>{
+  const lat=pos.coords.latitude;
+  const lon=pos.coords.longitude;
+  const speed=pos.coords.speed;
+  currentLat=lat;currentLon=lon;
+
+  document.getElementById('gps').textContent='ON';
+  document.getElementById('gpsInfo').textContent=
+   lat.toFixed(4)+', '+lon.toFixed(4);
+
+  document.getElementById('speed').textContent=
+   speed===null?'--':(speed*3.6).toFixed(1);
+
+  if(lastPosition){
+   totalDistance+=distanceBetween(
+    lastPosition.lat,lastPosition.lon,lat,lon
+   );
+   document.getElementById('distance').textContent=
+    totalDistance.toFixed(2);
+  }
+  lastPosition={lat,lon};
+
+  if(marker)marker.setLatLng([lat,lon]);
+  else marker=L.marker([lat,lon]).addTo(map).bindPopup('My Location');
+
+  map.setView([lat,lon],16);
+ },err=>{
+  document.getElementById('gps').textContent='ERROR';
+  alert('GPS permission तपासा किंवा Location सुरू करा.');
+ },{enableHighAccuracy:true,maximumAge:1000});
+}
+
+function stopGPS(){
+ if(watchID!==null)navigator.geolocation.clearWatch(watchID);
+ watchID=null;
+ document.getElementById('gps').textContent='OFF';
+}
+
+function myLocation(){
+ if(currentLat===null){alert('आधी GPS सुरू करा');return;}
+ map.setView([currentLat,currentLon],17);
+}
+
+function distanceBetween(a,b,c,d){
+ const R=6371;
+ const rad=x=>x*Math.PI/180;
+ const x=rad(c-a),y=rad(d-b);
+ const h=Math.sin(x/2)**2+
+ Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(y/2)**2;
+ return 2*R*Math.asin(Math.sqrt(h));
+}
+
+function navigate(){
+ const destination=document.getElementById('destination').value.trim();
+ if(!destination){alert('Destination टाका');return;}
+ window.open(
+ 'https://www.google.com/maps/dir/?api=1&destination='+
+ encodeURIComponent(destination)+'&travelmode=driving',
+ '_blank'
+ );
 }
 
 /* COMPASS */
-function getDirection(degree){
- const directions=["उत्तर","ईशान्य","पूर्व","आग्नेय","दक्षिण","नैऋत्य","पश्चिम","वायव्य"];
- return directions[Math.round(degree/45)%8];
+let compassActive=false;
+
+function directionName(deg){
+ const dirs=['उत्तर','ईशान्य','पूर्व','आग्नेय',
+ 'दक्षिण','नैऋत्य','पश्चिम','वायव्य'];
+ return dirs[Math.round(deg/45)%8];
 }
 
-function handleOrientation(event){
+function updateCompass(deg){
+ deg=(deg+360)%360;
+ document.getElementById('compassDegree').textContent=
+ Math.round(deg)+'°';
+ document.getElementById('degrees').textContent=
+ Math.round(deg)+'°';
+ document.getElementById('direction').textContent=
+ directionName(deg);
+ document.getElementById('compassDirection').textContent=
+ directionName(deg);
+ document.getElementById('needle').style.transform=
+ 'rotate('+deg+'deg)';
+}
+
+function compassHandler(event){
  let heading=null;
-
- if(typeof event.webkitCompassHeading==="number"){
+ if(event.webkitCompassHeading!==undefined)
   heading=event.webkitCompassHeading;
- }else if(typeof event.alpha==="number"){
-  heading=(360-event.alpha)%360;
- }
+ else if(event.alpha!==null)
+  heading=360-event.alpha;
 
- if(heading===null||!Number.isFinite(heading)){
-  $("compassStatus").innerText="या फोनमध्ये Compass Heading उपलब्ध नाही.";
-  return;
- }
-
- heading=(heading+360)%360;
- $("headingDegree").innerText=Math.round(heading);
- $("headingDirection").innerText=getDirection(heading);
- $("compassNeedle").style.transform=
-  "translate(-50%,-50%) rotate("+heading+"deg)";
- $("compassStatus").innerText="Live Compass Active";
+ if(heading!==null)updateCompass(heading);
 }
 
 async function startCompass(){
- if(!window.DeviceOrientationEvent){
-  $("compassStatus").innerText="या Browser मध्ये Compass Sensor उपलब्ध नाही.";
+ if(compassActive)return;
+ if(typeof DeviceOrientationEvent==='undefined'){
+  document.getElementById('compassStatus').textContent=
+   'Compass sensor उपलब्ध नाही.';
   return;
  }
-
  try{
-  if(typeof DeviceOrientationEvent.requestPermission==="function"){
-   let permission=await DeviceOrientationEvent.requestPermission();
-   if(permission!=="granted"){
-    $("compassStatus").innerText="Sensor Permission मिळाली नाही.";
-    return;
+  if(typeof DeviceOrientationEvent.requestPermission==='function'){
+   const permission=await DeviceOrientationEvent.requestPermission();
+   if(permission!=='granted'){
+    alert('Compass permission आवश्यक आहे');return;
    }
   }
-
-  window.addEventListener("deviceorientation",handleOrientation,true);
+  window.addEventListener('deviceorientation',compassHandler,true);
   compassActive=true;
-  $("compassStatus").innerText="Sensor सुरू आहे. फोन हलके फिरवून पाहा.";
+  document.getElementById('compassStatus').textContent='Compass Started';
  }catch(e){
-  $("compassStatus").innerText="Compass सुरू करता आला नाही.";
+  document.getElementById('compassStatus').textContent=
+   'Compass सुरू करता आला नाही.';
  }
 }
 
 function stopCompass(){
- window.removeEventListener("deviceorientation",handleOrientation,true);
+ window.removeEventListener('deviceorientation',compassHandler,true);
  compassActive=false;
- $("headingDegree").innerText="--";
- $("headingDirection").innerText="Compass Offline";
- $("compassNeedle").style.transform="translate(-50%,-50%) rotate(0deg)";
- $("compassStatus").innerText="Compass बंद आहे.";
-}
-
-/* MAP */
-function initMap(){
- if(!window.L){
-  $("mapStatus").innerText="Map library load failed.";
-  return;
- }
- map=L.map("map").setView([20.59,78.96],5);
- L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{
-  attribution:'&copy; OpenStreetMap &copy; CARTO',
-  maxZoom:19
- }).addTo(map);
- $("mapStatus").innerText="Dark Map Ready";
-}
-function zoomIn(){if(map)map.zoomIn();}
-function zoomOut(){if(map)map.zoomOut();}
-
-function updateMapLocation(lat,lon){
- if(!map)return;
- currentLocation={lat,lon};
- if(!userMarker){
-  userMarker=L.circleMarker([lat,lon],{
-   radius:9,color:"#fff",weight:3,
-   fillColor:"#268cff",fillOpacity:1
-  }).addTo(map).bindPopup("Your GPS Location");
- }else{
-  userMarker.setLatLng([lat,lon]);
- }
- map.setView([lat,lon],16);
- $("mapStatus").innerText="Current Location Updated";
-}
-
-async function searchDestination(){
- let place=$("destination").value.trim();
- if(!place){alert("Destination लिहा.");return;}
- $("mapStatus").innerText="Searching...";
- try{
-  let response=await fetch(
-   "https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(place)
-  );
-  if(!response.ok)throw Error();
-  let results=await response.json();
-  if(!results.length){
-   $("mapStatus").innerText="Destination सापडले नाही.";
-   return;
-  }
-  let lat=Number(results[0].lat),lon=Number(results[0].lon);
-  if(!Number.isFinite(lat)||!Number.isFinite(lon))throw Error();
-  if(destinationMarker)map.removeLayer(destinationMarker);
-  destinationMarker=L.marker([lat,lon]).addTo(map)
-   .bindPopup(results[0].display_name).openPopup();
-  map.setView([lat,lon],14);
-  $("mapStatus").innerText="Destination Found";
- }catch(e){
-  $("mapStatus").innerText="Search unavailable. पुन्हा प्रयत्न करा.";
- }
-}
-
-function openNavigation(){
- let place=$("destination").value.trim();
- if(place){
-  window.open(
-   "https://www.google.com/maps/dir/?api=1&destination="+
-   encodeURIComponent(place)+"&travelmode=driving","_blank"
-  );
- }else if(currentLocation){
-  window.open(
-   "https://www.google.com/maps/search/?api=1&query="+
-   currentLocation.lat+","+currentLocation.lon,"_blank"
-  );
- }else{
-  alert("आधी Destination लिहा किंवा GPS Connect करा.");
- }
+ document.getElementById('compassStatus').textContent='Compass Stopped';
 }
 
 /* VOICE */
 function speak(message){
- if(!("speechSynthesis" in window))return;
+ if(!('speechSynthesis' in window))return;
  speechSynthesis.cancel();
- let msg=new SpeechSynthesisUtterance(message);
- msg.lang="mr-IN";
- speechSynthesis.speak(msg);
+ const speech=new SpeechSynthesisUtterance(message);
+ speech.lang='mr-IN';
+ speechSynthesis.speak(speech);
 }
 
-function addHistory(command){
- let history=[];
- try{
-  history=JSON.parse(localStorage.getItem("vrushaVoiceHistory")||"[]");
- }catch(e){}
- history.unshift({command,time:new Date().toLocaleTimeString()});
- try{
-  localStorage.setItem("vrushaVoiceHistory",JSON.stringify(history.slice(0,20)));
- }catch(e){}
- showHistory();
-}
+function startVoice(){
+ const SpeechRecognition=
+ window.SpeechRecognition||window.webkitSpeechRecognition;
 
-function showHistory(){
- let history=[];
- try{
-  history=JSON.parse(localStorage.getItem("vrushaVoiceHistory")||"[]");
- }catch(e){}
- $("historyList").innerHTML="";
- if(!history.length){
-  $("historyList").innerHTML='<p class="small">अजून कोणतीही कमांड नाही.</p>';
+ if(!SpeechRecognition){
+  alert('Voice recognition या browser मध्ये उपलब्ध नाही.');
   return;
  }
- history.forEach(item=>{
-  let row=document.createElement("div");
-  row.className="history-item";
-  let a=document.createElement("span");
-  a.textContent=item.command;
-  let b=document.createElement("span");
-  b.className="history-time";
-  b.textContent=item.time;
-  row.append(a,b);
-  $("historyList").appendChild(row);
- });
-}
 
-function clearHistory(){
- try{localStorage.removeItem("vrushaVoiceHistory");}catch(e){}
- showHistory();
- $("voiceStatus").innerText="History Clear झाली.";
-}
-
-function startListening(){
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){
-  $("voiceStatus").innerText="Voice recognition supported नाही.";
-  return;
- }
- if(recognition)recognition.abort();
- recognition=new SR();
- recognition.lang="mr-IN";
- recognition.continuous=false;
- recognition.interimResults=false;
- recognition.onstart=()=>$("voiceStatus").innerText="ऐकत आहे...";
- recognition.onresult=e=>{
-  let command=e.results[0][0].transcript.toLowerCase();
-  $("voiceStatus").innerText="तुम्ही म्हणालात: "+command;
-  addHistory(command);
-  handleCommand(command);
+ const recognition=new SpeechRecognition();
+ recognition.lang='mr-IN';
+ recognition.onstart=()=>{
+  document.getElementById('voiceStatus').textContent='Listening...';
  };
- recognition.onerror=()=>$("voiceStatus").innerText="Voice Error. पुन्हा प्रयत्न करा.";
+ recognition.onresult=e=>{
+  const result=e.results[0][0].transcript;
+  document.getElementById('voiceResult').textContent=result;
+  document.getElementById('voiceStatus').textContent='Voice received';
+  speak('तुम्ही म्हणालात '+result);
+ };
+ recognition.onerror=()=>{
+  document.getElementById('voiceStatus').textContent='Voice error';
+ };
  recognition.start();
 }
 
-function stopListening(){
- if(recognition)recognition.abort();
- if("speechSynthesis" in window)speechSynthesis.cancel();
- $("voiceStatus").innerText="Voice बंद केला.";
-}
-
-function handleCommand(command){
- if(command.includes("नमस्कार")||command.includes("hello"))
-  speak("नमस्कार! मी वृुषा राइड ए आय आहे.");
- else if(command.includes("स्पीड")||command.includes("speed"))
-  speak("सध्याचा GPS स्पीड "+$("speed").innerText+" किलोमीटर प्रति तास आहे.");
- else if(command.includes("जीपीएस")||command.includes("gps"))
-  speak($("gpsStatus").innerText);
- else if(command.includes("प्रवास")||command.includes("trip"))
-  speak($("tripStatus").innerText);
- else if(command.includes("सुरक्षा")||command.includes("safety"))
-  speak("कृपया वाहतुकीचे नियम पाळा. फोन वापरू नका.");
- else
-  speak("माफ करा, मला समजले नाही. पुन्हा बोला.");
-}
-
-/* GPS */
-function connectGPS(){
- if(!navigator.geolocation){
-  $("gpsStatus").innerText="GPS supported नाही.";
-  return;
- }
- if(watchID!==null)return;
- $("gpsStatus").innerText="GPS Connecting...";
- watchID=navigator.geolocation.watchPosition(pos=>{
-  let lat=pos.coords.latitude,lon=pos.coords.longitude;
-  $("gpsStatus").innerText="GPS Connected";
-  $("miniGPS").innerText="CONNECTED";
-  updateMapLocation(lat,lon);
-  let s=pos.coords.speed;
-  $("speed").innerText=s===null?"--":(s*3.6).toFixed(1);
-
-  if(tripActive&&pos.coords.accuracy<=30&&Date.now()-lastPointTime>=5000){
-   let p={lat,lon};
-   if(previousPoint){
-    let d=distanceBetween(previousPoint,p);
-    if(d<0.5)totalDistance+=d;
-   }
-   previousPoint=p;
-   lastPointTime=Date.now();
-   $("distance").innerText=totalDistance.toFixed(2)+" km";
-  }
- },err=>{
-  $("gpsStatus").innerText="GPS Error: "+err.message;
-  $("miniGPS").innerText="ERROR";
- },{
-  enableHighAccuracy:true,
-  maximumAge:1000,
-  timeout:15000
- });
-}
-
-function stopGPS(){
- if(watchID!==null){
-  navigator.geolocation.clearWatch(watchID);
-  watchID=null;
- }
- $("gpsStatus").innerText="GPS Stopped";
- $("speed").innerText="--";
- $("miniGPS").innerText="OFFLINE";
-}
-
-function distanceBetween(a,b){
- const R=6371,rad=x=>x*Math.PI/180;
- let x=Math.sin(rad(b.lat-a.lat)/2)**2+
- Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*
- Math.sin(rad(b.lon-a.lon)/2)**2;
- return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
-}
-
 /* TRIP */
-function formatTime(s){
- let h=Math.floor(s/3600),
- m=Math.floor(s%3600/60),
- sec=s%60;
- return [h,m,sec].map(n=>String(n).padStart(2,"0")).join(":");
-}
+let tripStart=null,tripInterval=null,elapsed=0;
 
 function startTrip(){
- if(tripActive)return;
- tripActive=true;
- tripStart=Date.now();
- totalDistance=0;
- previousPoint=null;
- lastPointTime=0;
- $("distance").innerText="0.00 km";
- $("tripStatus").innerText="प्रवास सुरू";
- $("miniTrip").innerText="ACTIVE";
- timer=setInterval(()=>{
-  $("duration").innerText=formatTime(
-   Math.floor((Date.now()-tripStart)/1000)
-  );
+ if(tripStart)return;
+ tripStart=Date.now()-elapsed*1000;
+ document.getElementById('tripStatus').textContent='RUNNING';
+ tripInterval=setInterval(()=>{
+  elapsed=Math.floor((Date.now()-tripStart)/1000);
+  const m=String(Math.floor(elapsed/60)).padStart(2,'0');
+  const s=String(elapsed%60).padStart(2,'0');
+  document.getElementById('tripTime').textContent=m+':'+s;
  },1000);
- speak("प्रवास सुरू झाला.");
 }
 
 function endTrip(){
- if(!tripActive)return;
- tripActive=false;
- clearInterval(timer);
- let duration=formatTime(Math.floor((Date.now()-tripStart)/1000));
- $("duration").innerText=duration;
- $("tripStatus").innerText="प्रवास संपला";
- $("miniTrip").innerText="STOPPED";
- let t={
-  duration,
-  distance:totalDistance.toFixed(2),
-  date:new Date().toLocaleString()
- };
- try{
-  localStorage.setItem("vrushaLastTrip",JSON.stringify(t));
- }catch(e){}
- showLastTrip(t);
- speak("प्रवास संपला.");
+ clearInterval(tripInterval);
+ tripInterval=null;
+ tripStart=null;
+ document.getElementById('tripStatus').textContent='STOP';
 }
 
-function showLastTrip(t){
- $("lastDuration").innerText="Duration: "+t.duration;
- $("lastDistance").innerText="Distance: "+t.distance+" km";
- $("lastDate").innerText="Date: "+t.date;
+function resetTrip(){
+ endTrip();elapsed=0;totalDistance=0;
+ document.getElementById('tripTime').textContent='00:00';
+ document.getElementById('distance').textContent='0.00';
 }
+
+/* CALL */
+function callNumber(){
+ const n=document.getElementById('phone').value.trim();
+ if(!/^[0-9+]{10,15}$/.test(n)){
+  alert('योग्य मोबाइल नंबर टाका');return;
+ }
+ window.location.href='tel:'+n;
+}
+
+function emergencyCall(number){
+ window.location.href='tel:'+number;
+}
+
+/* CONTACTS */
+function getContacts(){
+ try{return JSON.parse(localStorage.getItem('vrushaContacts')||'[]')}
+ catch(e){return []}
+}
+
+function saveContact(){
+ const name=document.getElementById('contactName').value.trim();
+ const number=document.getElementById('contactNumber').value.trim();
+ if(!name||!/^[0-9+]{10,15}$/.test(number)){
+  alert('योग्य नाव आणि नंबर टाका');return;
+ }
+ const list=getContacts();
+ list.push({name,number});
+ localStorage.setItem('vrushaContacts',JSON.stringify(list));
+ document.getElementById('contactName').value='';
+ document.getElementById('contactNumber').value='';
+ renderContacts();
+}
+
+function renderContacts(){
+ const box=document.getElementById('contacts');
+ box.innerHTML='';
+ getContacts().forEach((c,i)=>{
+  const div=document.createElement('div');
+  div.className='stat';
+  div.style.marginTop='8px';
+  const name=document.createElement('b');
+  name.textContent=c.name+' - '+c.number;
+  const call=document.createElement('button');
+  call.textContent='Call';
+  call.onclick=()=>window.location.href='tel:'+c.number;
+  const del=document.createElement('button');
+  del.textContent='Delete';
+  del.className='secondary';
+  del.onclick=()=>{
+   const list=getContacts();
+   list.splice(i,1);
+   localStorage.setItem('vrushaContacts',JSON.stringify(list));
+   renderContacts();
+  };
+  div.append(name,call,del);
+  box.appendChild(div);
+ });
+}
+renderContacts();
+
+/* MUSIC */
+document.getElementById('audioFile').addEventListener('change',function(){
+ const file=this.files[0];
+ if(!file)return;
+ document.getElementById('player').src=URL.createObjectURL(file);
+});
 
 /* BLUETOOTH */
 async function connectBluetooth(){
  if(!navigator.bluetooth){
-  $("btStatus").innerText="Web Bluetooth supported नाही.";
+  document.getElementById('bluetoothStatus').textContent=
+   'या browser मध्ये Web Bluetooth उपलब्ध नाही.';
   return;
  }
  try{
-  bluetoothDevice=await navigator.bluetooth.requestDevice({
+  const device=await navigator.bluetooth.requestDevice({
    acceptAllDevices:true
   });
-  $("btStatus").innerText="Selected: "+(bluetoothDevice.name||"Unknown Device");
-  $("miniBT").innerText="SELECTED";
+  document.getElementById('bluetoothStatus').textContent=
+   'Device selected: '+device.name;
  }catch(e){
-  $("btStatus").innerText="Device selection cancelled किंवा unavailable.";
+  document.getElementById('bluetoothStatus').textContent=
+   'Device selection cancelled किंवा unavailable.';
  }
 }
 
-function disconnectBluetooth(){
- if(bluetoothDevice&&bluetoothDevice.gatt&&bluetoothDevice.gatt.connected){
-  bluetoothDevice.gatt.disconnect();
- }
- bluetoothDevice=null;
- $("btStatus").innerText="Bluetooth Disconnected";
- $("miniBT").innerText="READY";
+/* NAVIGATION */
+function goTo(id){
+ const element=document.getElementById(id);
+ if(element)element.scrollIntoView({behavior:'smooth',block:'center'});
 }
-
-/* MUSIC */
-$("musicFile").addEventListener("change",function(){
- let file=this.files[0];
- if(!file)return;
- let audio=$("audioPlayer");
- if(audio.src.startsWith("blob:"))URL.revokeObjectURL(audio.src);
- audio.src=URL.createObjectURL(file);
- $("musicStatus").innerText="Selected: "+file.name;
- $("miniMusic").innerText="READY";
-});
-
-function playMusic(){
- if(!$("audioPlayer").src){
-  $("musicStatus").innerText="आधी Audio File निवडा.";
-  return;
- }
- $("audioPlayer").play().then(()=>{
-  $("musicStatus").innerText="Playing";
-  $("miniMusic").innerText="PLAYING";
- }).catch(()=>{
-  $("musicStatus").innerText="Playback unavailable.";
- });
-}
-
-function pauseMusic(){
- $("audioPlayer").pause();
- $("musicStatus").innerText="Paused";
- $("miniMusic").innerText="PAUSED";
-}
-
-function previousMusic(){
- $("audioPlayer").currentTime=0;
-}
-
-function nextMusic(){
- $("musicStatus").innerText="पुढील गाण्यासाठी नवीन File निवडा.";
-}
-
-$("audioPlayer").addEventListener("ended",()=>{
- $("musicStatus").innerText="Music Ended";
- $("miniMusic").innerText="STOPPED";
-});
-
-/* CALLING */
-function callNumber(number){
- if(!/^(112|108|[6-9][0-9]{9})$/.test(number)){
-  alert("कृपया योग्य नंबर तपासा.");
-  return;
- }
- window.location.href="tel:"+number;
-}
-
-function makeCall(){
- let number=$("callNumber").value.trim();
- if(!/^[6-9][0-9]{9}$/.test(number)){
-  $("callStatus").innerText="योग्य 10 digit mobile number टाका.";
-  return;
- }
- $("callStatus").innerText="Phone Dialer उघडत आहे...";
- callNumber(number);
-}
-
-/* CONTACTS */
-function createContacts(){
- let html="";
- for(let i=1;i<=3;i++){
-  html+='<p>Contact '+i+'</p>'+
-  '<input id="name'+i+'" placeholder="Name">'+
-  '<input id="phone'+i+'" type="tel" maxlength="10" placeholder="10 digit mobile number">';
- }
- $("contacts").innerHTML=html;
-}
-
-function saveContacts(){
- let list=[];
- for(let i=1;i<=3;i++){
-  let name=$("name"+i).value.trim();
-  let phone=$("phone"+i).value.trim();
-  if(name===""&&phone==="")continue;
-  if(!name||!/^[6-9][0-9]{9}$/.test(phone)){
-   $("contactStatus").innerText="Contact "+i+" तपासा.";
-   return;
-  }
-  list.push({name,phone});
- }
- try{
-  localStorage.setItem("vrushaContacts",JSON.stringify(list));
-  $("contactStatus").innerText="Contacts Saved!";
- }catch(e){
-  $("contactStatus").innerText="Save failed.";
- }
-}
-
-function sosDemo(){
- alert("SOS DEMO ONLY. कोणताही संदेश किंवा Location पाठवलेले नाही. वास्तविक आपत्कालीन परिस्थितीत 112 वापरा.");
-}
-
-function checkStatus(){
- $("dashboardStatus").innerText=
- $("gpsStatus").innerText+" | "+
- $("tripStatus").innerText+" | "+
- $("btStatus").innerText+" | "+
- $("musicStatus").innerText;
- speak("डॅशबोर्ड तयार आहे.");
-}
-
-function loadData(){
- createContacts();
- try{
-  let list=JSON.parse(localStorage.getItem("vrushaContacts")||"[]");
-  list.forEach((c,i)=>{
-   if(i<3){
-    $("name"+(i+1)).value=c.name;
-    $("phone"+(i+1)).value=c.phone;
-   }
-  });
-  let t=localStorage.getItem("vrushaLastTrip");
-  if(t)showLastTrip(JSON.parse(t));
- }catch(e){}
- showHistory();
-}
-
-initMap();
-loadData();
 </script>
 
 </body>
