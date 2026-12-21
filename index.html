@@ -3,402 +3,414 @@
 <html lang="mr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080808">
-<title>VRUSHA RIDE AI V2.4</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
+<meta name="description" content="VRUSHA RIDE AI Smart Cockpit">
+<link rel="manifest" href="manifest.json">
+<title>VRUSHA RIDE AI V2.5</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080808;color:#fff;font-family:Arial,sans-serif}
-header{padding:15px;background:#111;border-bottom:2px solid #e50914;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:19px;font-weight:bold;color:#ff3030;letter-spacing:1px}
-.version{font-size:10px;color:#aaa}
-main{padding:10px;max-width:1000px;margin:auto}
-.panel{background:#151515;border:1px solid #292929;border-radius:13px;padding:12px;margin-bottom:10px;min-width:0}
-.section-title{font-size:12px;color:#ff4141;font-weight:bold;margin-bottom:10px;letter-spacing:1px}
-.cockpit{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:9px}
-.speed-panel{text-align:center;display:flex;flex-direction:column;justify-content:center;min-height:210px}
-.speed-label{font-size:11px;color:#aaa}
-.speed{font-size:clamp(43px,13vw,76px);font-weight:bold;color:#ff3030;line-height:1.2}
-.unit{font-size:12px;color:#aaa}
-.speed-status{font-size:10px;color:#6fdb8b;margin-top:10px}
-#map{height:210px;width:100%;border-radius:9px;background:#222}
-.map-panel{padding:9px}
-.map-panel .section-title{margin-bottom:8px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.stat{background:#202020;border-radius:9px;padding:10px 5px;text-align:center;min-width:0}
-.stat b{display:block;font-size:16px;color:#ff4545}
+body{margin:0;background:#050505;color:white;font-family:Arial,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer;border:0}
+:root{--red:#ed101d;--panel:#151515;--muted:#999}
+header{padding:17px 14px;background:linear-gradient(120deg,#090909,#240609);border-bottom:1px solid #8e1018}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{font-size:29px;font-weight:1000;font-style:italic;color:white;text-shadow:3px 2px var(--red)}
+.brand h1{font-size:19px;margin:0;font-style:italic}
+.brand p{margin:4px 0 0;color:#ff493e;font-size:10px;letter-spacing:2px}
+.screen{display:none;padding:12px;padding-bottom:85px;max-width:700px;margin:auto}
+.screen.active{display:block}
+.card{background:linear-gradient(145deg,#191919,#0c0c0c);border:1px solid #303030;border-radius:15px;padding:14px;margin-bottom:11px;min-width:0}
+.heading{font-size:12px;color:#ff4545;font-weight:bold;letter-spacing:1.5px;margin-bottom:12px}
+button.primary{background:linear-gradient(100deg,#a8000a,#ff1827);color:white;border-radius:9px;padding:12px;font-weight:bold}
+button.dark{background:#242424;color:white;border:1px solid #444;border-radius:9px;padding:11px}
+button.green{background:#07964e;color:white;border-radius:9px;padding:12px;font-weight:bold}
+input{width:100%;padding:12px;border-radius:9px;background:#090909;color:white;border:1px solid #444;margin:5px 0 10px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.speedbox{text-align:center;padding:15px 5px}
+.speed{font-size:clamp(48px,14vw,75px);font-weight:900;color:#ff2633;text-shadow:0 0 18px #8e0000}
+.speed small{font-size:13px;color:#aaa}
+.gauge{height:7px;background:#333;border-radius:10px;margin:10px 0;overflow:hidden}
+.gauge span{display:block;height:100%;width:0;background:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.stat{background:#202020;border-radius:9px;text-align:center;padding:10px 3px}
+.stat b{display:block;font-size:17px;color:#ff4141}
 .stat small{font-size:9px;color:#aaa}
-button,.file-label{border:0;border-radius:8px;padding:11px 9px;background:#e50914;color:#fff;font-weight:bold;font-size:12px;cursor:pointer}
-button.secondary{background:#292929;border:1px solid #444}
-button.green{background:#087c42}
-button:active{opacity:.7}
-.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.controls button{width:100%}
-input{width:100%;background:#080808;border:1px solid #444;color:white;padding:11px;border-radius:8px;margin:5px 0 9px}
-.row{display:flex;gap:7px;align-items:center}
-.row input{min-width:0;flex:1}
-.compass{height:90px;width:90px;border:2px solid #e50914;border-radius:50%;margin:auto;display:flex;align-items:center;justify-content:center;position:relative;font-size:23px;color:#ff3030}
-.compass small{position:absolute;top:5px;font-size:9px;color:#aaa}
-.compass-value{text-align:center;color:#aaa;font-size:12px;margin-top:8px}
-.feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.feature-grid .panel{margin:0}
-.info{font-size:11px;color:#aaa;line-height:1.5}
-#voiceLog{font-size:11px;color:#ddd;min-height:18px}
-footer{text-align:center;color:#666;font-size:10px;padding:15px}
-nav{position:sticky;bottom:0;background:#111;border-top:1px solid #333;display:grid;grid-template-columns:repeat(4,1fr);padding:8px;z-index:500}
-nav button{background:transparent;color:#bbb;font-size:10px;padding:8px 2px}
-nav button:focus{color:#ff3030}
-@media(max-width:360px){
- main{padding:6px}
- .cockpit{gap:6px}
- .speed-panel{min-height:185px;padding:7px}
- #map{height:185px}
- .panel{padding:9px}
- .speed{font-size:42px}
-}
+.profile{display:flex;align-items:center;gap:12px}
+.avatar{height:49px;width:49px;border-radius:50%;border:2px solid #e71925;background:#29080a;display:grid;place-items:center;font-size:23px}
+.profile b{font-size:15px}
+.profile small{display:block;color:#aaa;margin-top:5px}
+.mode{display:flex;align-items:center;justify-content:space-between}
+.mode select{background:#1b1b1b;color:white;padding:9px;border:1px solid #444;border-radius:8px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#101010;border-top:1px solid #333;display:grid;grid-template-columns:repeat(5,1fr);z-index:10;padding:7px 2px}
+nav button{background:transparent;color:#aaa;font-size:10px;padding:7px 1px}
+nav button span{display:block;font-size:19px;margin-bottom:4px}
+nav button.selected{color:#ff2633}
+.bigbtn{width:100%;margin-top:8px}
+.music-art{height:145px;width:145px;margin:12px auto;border-radius:50%;border:3px solid #e91b2b;background:radial-gradient(circle,#4b1017,#090909);display:grid;place-items:center;font-size:48px;box-shadow:0 0 25px #600}
+.track{text-align:center;font-size:19px;font-weight:bold;margin:12px}
+.track small{display:block;color:#aaa;font-size:12px;margin-top:5px;font-weight:normal}
+.music-controls{display:flex;justify-content:center;gap:12px;margin:15px 0}
+.music-controls button{border-radius:50%;width:48px;height:48px;background:#242424;color:white;font-size:18px}
+.music-controls .play{background:#e71925;width:58px;height:58px}
+.song{padding:12px;border-bottom:1px solid #292929;display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.song button{background:#262626;color:white;border-radius:7px;padding:7px}
+.compass{margin:auto;border:2px solid #e71925;border-radius:50%;width:125px;height:125px;display:grid;place-items:center;font-size:38px;color:#ff2633}
+.info{font-size:11px;color:#999;line-height:1.6}
+.contact{padding:10px;border-bottom:1px solid #333;font-size:13px}
+#pinScreen{position:fixed;inset:0;background:radial-gradient(circle at 50% 35%,#35080c,#050505 65%);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
+.pinbox{width:100%;max-width:330px;text-align:center}
+.pinlogo{font-size:65px;font-weight:1000;font-style:italic;color:#fff;text-shadow:4px 3px red}
+.pinbox h2{font-style:italic}
+.pinbox p{color:#ff7777}
+.pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px auto;max-width:250px}
+.pinpad button{height:55px;border-radius:50%;background:#222;color:white;font-size:20px}
+.pinpad button:active{background:#a5000a}
+#pinDots{letter-spacing:12px;font-size:22px;color:#ff2633;min-height:30px}
+@media(min-width:600px){.screen{padding:20px}.hero{grid-template-columns:1fr 1fr}}
 </style>
 </head>
-
 <body>
-<header>
- <div>
-  <div class="logo">VRUSHA RIDE AI</div>
-  <div class="version">SMART SUPERBIKE COCKPIT</div>
+
+<div id="pinScreen">
+ <div class="pinbox">
+  <div class="pinlogo">VR</div>
+  <h2>VRUSHA RIDE AI</h2>
+  <p>SMART COCKPIT</p>
+  <h3>ENTER PIN</h3>
+  <div id="pinDots">○ ○ ○ ○</div>
+  <div class="pinpad">
+   <button onclick="pinAdd('1')">1</button><button onclick="pinAdd('2')">2</button><button onclick="pinAdd('3')">3</button>
+   <button onclick="pinAdd('4')">4</button><button onclick="pinAdd('5')">5</button><button onclick="pinAdd('6')">6</button>
+   <button onclick="pinAdd('7')">7</button><button onclick="pinAdd('8')">8</button><button onclick="pinAdd('9')">9</button>
+   <button onclick="pinClear()">⌫</button><button onclick="pinAdd('0')">0</button><button onclick="pinEnter()">✓</button>
+  </div>
+  <p class="info">Demo PIN: 1234</p>
  </div>
- <div style="text-align:right">
-  <div style="color:#ff3030;font-weight:bold">V2.4</div>
-  <div class="version">PREMIUM EDITION</div>
+</div>
+
+<header>
+ <div class="brand">
+  <div class="logo">VR</div>
+  <div><h1>VRUSHA RIDE AI</h1><p>SMART COCKPIT • V2.5</p></div>
  </div>
 </header>
 
-<main>
-
-<div class="cockpit">
- <section class="panel speed-panel">
-  <div class="speed-label">LIVE SPEED</div>
-  <div class="speed" id="speed">0</div>
-  <div class="unit">KM / H</div>
-  <div class="speed-status" id="gpsStatus">GPS DISCONNECTED</div>
- </section>
-
- <section class="panel map-panel">
-  <div class="section-title">LIVE NAVIGATION MAP</div>
-  <div id="map"></div>
- </section>
-</div>
-
-<section class="panel">
- <div class="section-title">RIDE STATISTICS</div>
- <div class="stats">
-  <div class="stat"><b id="distance">0.00</b><small>DISTANCE KM</small></div>
-  <div class="stat"><b id="duration">00:00</b><small>RIDE TIME</small></div>
-  <div class="stat"><b id="maxSpeed">0</b><small>MAX SPEED</small></div>
+<!-- HOME -->
+<section id="home" class="screen active">
+ <div class="card profile">
+  <div class="avatar">👑</div>
+  <div><b>Vrushabh</b><small>Rider • Explorer</small></div>
+  <button class="dark" style="margin-left:auto" onclick="showScreen('more')">⚙</button>
  </div>
- <div class="controls" style="margin-top:10px">
-  <button class="green" onclick="startRide()">START RIDE</button>
-  <button class="secondary" onclick="stopRide()">STOP RIDE</button>
+ <div class="hero">
+  <div class="card speedbox">
+   <div class="heading">LIVE SPEED</div>
+   <div class="speed" id="speed">0</div>
+   <small style="color:#aaa">km/h</small>
+   <div class="gauge"><span id="speedBar"></span></div>
+   <div class="info" id="gpsStatus">GPS waiting</div>
+  </div>
+  <div class="card speedbox">
+   <div class="heading">COMPASS</div>
+   <div class="compass" style="width:95px;height:95px" id="compassArrow">↑</div>
+   <p id="compassText" class="info">--° | Waiting</p>
+   <button class="dark" onclick="enableCompass()">ENABLE</button>
+  </div>
+ </div>
+ <div class="card">
+  <div class="heading">RIDE STATISTICS</div>
+  <div class="stats">
+   <div class="stat"><b id="distance">0.0</b><small>KM</small></div>
+   <div class="stat"><b id="rideTime">00:00</b><small>TIME</small></div>
+   <div class="stat"><b id="maxSpeed">0</b><small>MAX KM/H</small></div>
+  </div>
+  <div class="mode" style="margin-top:12px">
+   <span class="info">RIDE MODE</span>
+   <select><option>Sport</option><option>Street</option><option>Eco</option></select>
+  </div>
+  <div class="hero" style="margin-top:12px">
+   <button class="primary" onclick="startRide()">START RIDE</button>
+   <button class="dark" onclick="stopRide()">END RIDE</button>
+  </div>
+ </div>
+ <div class="card">
+  <div class="heading">NOW PLAYING</div>
+  <div class="profile">
+   <div class="avatar">🎵</div>
+   <div style="min-width:0"><b id="miniTitle">No song selected</b><small>VRUSHA MUSIC</small></div>
+   <button class="primary" style="margin-left:auto" onclick="showScreen('music')">OPEN</button>
+  </div>
+ </div>
+ <div class="card">
+  <div class="heading">QUICK NAVIGATION</div>
+  <input id="quickDestination" placeholder="Enter destination">
+  <button class="primary bigbtn" onclick="openGoogleMaps()">OPEN GOOGLE MAPS</button>
  </div>
 </section>
 
-<div class="feature-grid">
-
-<section class="panel">
- <div class="section-title">DIGITAL COMPASS</div>
- <div class="compass">
-  <small>N</small>
-  <span id="compassArrow">↑</span>
+<!-- MAP -->
+<section id="mapScreen" class="screen">
+ <div class="card">
+  <div class="heading">GOOGLE MAPS NAVIGATION</div>
+  <input id="destination" placeholder="Search destination">
+  <button class="primary bigbtn" onclick="navigateGoogle()">START GOOGLE MAPS NAVIGATION</button>
+  <button class="dark bigbtn" onclick="openGoogleMaps()">OPEN GOOGLE MAPS</button>
  </div>
- <div class="compass-value" id="compassValue">--° | Waiting</div>
- <button class="secondary" style="width:100%;margin-top:10px" onclick="startCompass()">ENABLE COMPASS</button>
+ <div class="card">
+  <div class="heading">MY LOCATION</div>
+  <div id="coordinates" class="info">Location not available</div>
+  <button class="dark bigbtn" onclick="getLocation()">GET MY LOCATION</button>
+ </div>
+ <p class="info">Navigation Google Maps App किंवा Browser मध्ये उघडेल. Maps API key आवश्यक नाही.</p>
 </section>
 
-<section class="panel">
- <div class="section-title">VOICE ASSISTANT</div>
- <div id="voiceLog">नमस्कार! Voice Assistant तयार आहे.</div>
- <button style="width:100%;margin-top:12px" onclick="startVoice()">🎙 START VOICE</button>
- <button class="secondary" style="width:100%;margin-top:7px" onclick="speak('नमस्कार, VRUSHA RIDE AI मध्ये आपले स्वागत आहे')">SPEAK TEST</button>
+<!-- MUSIC -->
+<section id="music" class="screen">
+ <div class="card" style="text-align:center">
+  <div class="heading">VRUSHA MUSIC PLAYER</div>
+  <div class="music-art">♫</div>
+  <div class="track" id="songTitle">No Song Selected<small>Choose music from your phone</small></div>
+  <audio id="audio" preload="metadata"></audio>
+  <input type="range" id="seek" min="0" max="100" value="0" style="padding:0" oninput="seekMusic(this.value)">
+  <div class="info" style="display:flex;justify-content:space-between"><span id="currentTime">00:00</span><span id="totalTime">00:00</span></div>
+  <div class="music-controls">
+   <button onclick="previousSong()">⏮</button>
+   <button class="play" id="playBtn" onclick="toggleMusic()">▶</button>
+   <button onclick="nextSong()">⏭</button>
+  </div>
+  <label class="primary bigbtn" style="display:block;padding:13px;border-radius:9px">
+   ＋ ADD MUSIC FROM DOWNLOADS
+   <input type="file" id="musicFiles" accept="audio/*" multiple style="display:none">
+  </label>
+  <p class="info">फोनच्या File Picker मधून गाणी निवडा. निवडलेली गाणी या App मध्ये वाजतील.</p>
+ </div>
+ <div class="card">
+  <div class="heading">MY PLAYLIST</div>
+  <div id="playlist" class="info">No music added yet.</div>
+ </div>
 </section>
 
-<section class="panel">
- <div class="section-title">MUSIC PLAYER</div>
- <input type="file" id="musicFile" accept="audio/*">
- <audio id="audio" controls style="width:100%;height:35px"></audio>
- <div class="info">तुमच्या फोनमधील Audio निवडा.</div>
+<!-- CALLS -->
+<section id="calls" class="screen">
+ <div class="card">
+  <div class="heading">CALLING</div>
+  <input id="phone" type="tel" placeholder="Enter mobile number">
+  <button class="green bigbtn" onclick="callPhone()">📞 OPEN PHONE DIALER</button>
+ </div>
+ <div class="card">
+  <div class="heading">EMERGENCY</div>
+  <button class="primary bigbtn" onclick="callDirect('112')">EMERGENCY 112</button>
+  <button class="dark bigbtn" onclick="callDirect('108')">AMBULANCE 108</button>
+  <p class="info">ही बटणे फक्त फोन डायलर उघडतात. SOS संदेश पाठवत नाहीत.</p>
+ </div>
+ <div class="card">
+  <div class="heading">SAVE CONTACT</div>
+  <input id="cName" placeholder="Contact name">
+  <input id="cNumber" type="tel" placeholder="Phone number">
+  <button class="primary bigbtn" onclick="saveContact()">SAVE CONTACT</button>
+  <div id="contacts"></div>
+ </div>
 </section>
 
-<section class="panel">
- <div class="section-title">BLUETOOTH</div>
- <div class="info" id="btStatus">Device selection उपलब्ध असल्यास वापरा.</div>
- <button class="secondary" style="width:100%;margin-top:12px" onclick="connectBluetooth()">SEARCH DEVICE</button>
+<!-- MORE -->
+<section id="more" class="screen">
+ <div class="card">
+  <div class="heading">TRIP STATISTICS</div>
+  <div class="stats">
+   <div class="stat"><b id="totalTrips">0</b><small>TRIPS</small></div>
+   <div class="stat"><b id="totalDistance">0</b><small>TOTAL KM</small></div>
+   <div class="stat"><b id="bestSpeed">0</b><small>MAX SPEED</small></div>
+  </div>
+ </div>
+ <div class="card">
+  <div class="heading">RECENT RIDES</div>
+  <div id="history" class="info">No rides recorded.</div>
+ </div>
+ <div class="card">
+  <div class="heading">BLUETOOTH DEVICE</div>
+  <div id="btStatus" class="info">Device selection</div>
+  <button class="dark bigbtn" onclick="bluetoothSearch()">SEARCH BLUETOOTH DEVICE</button>
+  <p class="info">Device selection म्हणजे audio connection ची हमी नाही.</p>
+ </div>
+ <div class="card">
+  <div class="heading">APP INFORMATION</div>
+  <p class="info">VRUSHA RIDE AI V2.5<br>Made & Developed by Vrushabh Parteti</p>
+  <button class="dark bigbtn" onclick="installApp()">INSTALL APP</button>
+ </div>
 </section>
-
-<section class="panel">
- <div class="section-title">CALLING</div>
- <input id="phoneNumber" type="tel" placeholder="Mobile number">
- <button style="width:100%" onclick="callNumber()">OPEN DIALER</button>
-</section>
-
-<section class="panel">
- <div class="section-title">EMERGENCY</div>
- <button style="width:100%" onclick="callNumberDirect('112')">CALL 112</button>
- <button class="secondary" style="width:100%;margin-top:7px" onclick="callNumberDirect('108')">AMBULANCE 108</button>
- <div class="info">हे बटण फक्त फोन डायलर उघडते.</div>
-</section>
-
-</div>
-
-<section class="panel">
- <div class="section-title">DESTINATION NAVIGATION</div>
- <input id="destination" placeholder="Enter destination">
- <button style="width:100%" onclick="navigate()">OPEN GOOGLE MAPS</button>
- <button class="secondary" style="width:100%;margin-top:7px" onclick="myLocation()">MY LOCATION</button>
-</section>
-
-<section class="panel">
- <div class="section-title">EMERGENCY CONTACTS</div>
- <input id="contactName" placeholder="Contact name">
- <input id="contactPhone" type="tel" placeholder="Mobile number">
- <button style="width:100%" onclick="saveContact()">SAVE CONTACT</button>
- <div id="contactList" class="info" style="margin-top:10px"></div>
-</section>
-
-<section class="panel">
- <div class="section-title">RECENT RIDES</div>
- <div id="rideHistory" class="info">No rides saved yet.</div>
-</section>
-
-</main>
 
 <nav>
- <button onclick="window.scrollTo({top:0,behavior:'smooth'})">🏠 HOME</button>
- <button onclick="document.getElementById('map').scrollIntoView({behavior:'smooth'})">🗺 MAP</button>
- <button onclick="document.getElementById('audio').scrollIntoView({behavior:'smooth'})">🎵 MUSIC</button>
- <button onclick="document.getElementById('phoneNumber').scrollIntoView({behavior:'smooth'})">📞 CALL</button>
+ <button class="selected" onclick="showScreen('home',this)"><span>⌂</span>HOME</button>
+ <button onclick="showScreen('mapScreen',this)"><span>▣</span>MAP</button>
+ <button onclick="showScreen('music',this)"><span>♫</span>MUSIC</button>
+ <button onclick="showScreen('calls',this)"><span>☎</span>CALLS</button>
+ <button onclick="showScreen('more',this)"><span>☰</span>MORE</button>
 </nav>
 
-<footer>
- VRUSHA RIDE AI V2.4<br>
- Made & Developed by Vrushabh Parteti
-</footer>
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-let map=L.map('map').setView([20.75,78.60],6);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
- attribution:'&copy; OpenStreetMap &copy; CARTO',
- maxZoom:19
-}).addTo(map);
+let pin='',gpsWatch=null,lastPos=null,rideOn=false,rideStart=0,timer=null;
+let km=0,best=0,songs=[],songIndex=0,installPrompt=null;
 
-let marker=null,lastPosition=null,watchId=null;
-let totalDistance=0,maxSpeed=0,rideStart=null,rideTimer=null;
-let rideActive=false;
-
-function updateMap(lat,lon){
- let pos=[lat,lon];
- if(!marker){
-  marker=L.marker(pos).addTo(map).bindPopup('Your Location');
- }else marker.setLatLng(pos);
- map.setView(pos,15);
+function pinAdd(n){
+ if(pin.length>=4)return;
+ pin+=n;pinDisplay();
+ if(pin.length===4)setTimeout(pinEnter,250);
 }
-
-function haversine(a,b){
- const R=6371;
- const dLat=(b.latitude-a.latitude)*Math.PI/180;
- const dLon=(b.longitude-a.longitude)*Math.PI/180;
- const x=Math.sin(dLat/2)**2+
- Math.cos(a.latitude*Math.PI/180)*
- Math.cos(b.latitude*Math.PI/180)*
- Math.sin(dLon/2)**2;
- return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+function pinDisplay(){
+ document.getElementById('pinDots').textContent='● '.repeat(pin.length)+'○ '.repeat(4-pin.length);
 }
-
-function startGPS(){
- if(!navigator.geolocation){
-  document.getElementById('gpsStatus').textContent='GPS NOT SUPPORTED';
-  return;
+function pinClear(){pin='';pinDisplay()}
+function pinEnter(){
+ if(pin==='1234'){
+  document.getElementById('pinScreen').style.display='none';
+  startGPS();
+ }else{
+  alert('Wrong PIN. Demo PIN is 1234.');
+  pinClear();
  }
- if(watchId!==null)return;
- document.getElementById('gpsStatus').textContent='CONNECTING GPS...';
- watchId=navigator.geolocation.watchPosition(pos=>{
-  let c=pos.coords;
-  let speed=c.speed==null?0:Math.round(c.speed*3.6);
-  document.getElementById('speed').textContent=speed;
+}
+function showScreen(id,btn){
+ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('selected'));
+ if(btn)btn.classList.add('selected');
+ else{
+  let index={home:0,mapScreen:1,music:2,calls:3,more:4}[id];
+  document.querySelectorAll('nav button')[index].classList.add('selected');
+ }
+}
+function startGPS(){
+ if(!navigator.geolocation)return;
+ if(gpsWatch!==null)return;
+ gpsWatch=navigator.geolocation.watchPosition(p=>{
+  let c=p.coords,s=c.speed==null?0:Math.round(c.speed*3.6);
+  document.getElementById('speed').textContent=s;
+  document.getElementById('speedBar').style.width=Math.min(s,200)/2+'%';
   document.getElementById('gpsStatus').textContent='GPS CONNECTED';
-  maxSpeed=Math.max(maxSpeed,speed);
-  document.getElementById('maxSpeed').textContent=maxSpeed;
-  updateMap(c.latitude,c.longitude);
-
-  if(lastPosition && rideActive){
-   let d=haversine(lastPosition,c);
-   if(d<0.5)totalDistance+=d;
-   document.getElementById('distance').textContent=totalDistance.toFixed(2);
+  best=Math.max(best,s);
+  document.getElementById('maxSpeed').textContent=best;
+  document.getElementById('coordinates').textContent=c.latitude.toFixed(5)+', '+c.longitude.toFixed(5);
+  if(lastPos&&rideOn){
+   let d=distanceBetween(lastPos,c);
+   if(d<0.5)km+=d;
+   document.getElementById('distance').textContent=km.toFixed(1);
   }
-  lastPosition={latitude:c.latitude,longitude:c.longitude};
- },err=>{
-  document.getElementById('gpsStatus').textContent='GPS ERROR: '+err.message;
+  lastPos=c;
+ },e=>{
+  document.getElementById('gpsStatus').textContent='GPS: '+e.message;
  },{enableHighAccuracy:true,maximumAge:1000,timeout:15000});
 }
-
-function myLocation(){
- if(!navigator.geolocation)return;
- navigator.geolocation.getCurrentPosition(p=>{
-  updateMap(p.coords.latitude,p.coords.longitude);
- },()=>alert('Location permission तपासा.'),{enableHighAccuracy:true});
+function distanceBetween(a,b){
+ let R=6371,rad=x=>x*Math.PI/180;
+ let d1=rad(b.latitude-a.latitude),d2=rad(b.longitude-a.longitude);
+ let q=Math.sin(d1/2)**2+Math.cos(rad(a.latitude))*Math.cos(rad(b.latitude))*Math.sin(d2/2)**2;
+ return R*2*Math.atan2(Math.sqrt(q),Math.sqrt(1-q));
 }
-
+function getLocation(){
+ navigator.geolocation?.getCurrentPosition(p=>{
+  let c=p.coords;
+  document.getElementById('coordinates').textContent=c.latitude+', '+c.longitude;
+  window.open('https://www.google.com/maps/search/?api=1&query='+c.latitude+','+c.longitude,'_blank');
+ },()=>alert('Location permission तपासा.'));
+}
 function startRide(){
- if(rideActive)return;
- rideActive=true;
- rideStart=Date.now();
- startGPS();
- rideTimer=setInterval(()=>{
-  let sec=Math.floor((Date.now()-rideStart)/1000);
-  let m=String(Math.floor(sec/60)).padStart(2,'0');
-  let s=String(sec%60).padStart(2,'0');
-  document.getElementById('duration').textContent=m+':'+s;
+ if(rideOn)return;
+ rideOn=true;rideStart=Date.now();
+ timer=setInterval(()=>{
+  let s=Math.floor((Date.now()-rideStart)/1000);
+  document.getElementById('rideTime').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
  },1000);
- speak('Ride started');
 }
-
 function stopRide(){
- if(!rideActive)return;
- rideActive=false;
- clearInterval(rideTimer);
- let item={
-  date:new Date().toLocaleString(),
-  distance:totalDistance.toFixed(2),
-  duration:document.getElementById('duration').textContent
- };
- let rides=JSON.parse(localStorage.getItem('vrushaRides')||'[]');
- rides.unshift(item);
- localStorage.setItem('vrushaRides',JSON.stringify(rides.slice(0,10)));
- showRides();
- speak('Ride stopped');
+ if(!rideOn)return;
+ rideOn=false;clearInterval(timer);
+ let rides=JSON.parse(localStorage.getItem('vrushaTrips')||'[]');
+ rides.unshift({date:new Date().toLocaleString(),km:km.toFixed(1),time:document.getElementById('rideTime').textContent,speed:best});
+ localStorage.setItem('vrushaTrips',JSON.stringify(rides.slice(0,30)));
+ updateHistory();
 }
-
-function showRides(){
- let rides=JSON.parse(localStorage.getItem('vrushaRides')||'[]');
- document.getElementById('rideHistory').innerHTML=rides.length?
- rides.map(r=>`${r.date} — ${r.distance} KM — ${r.duration}`).join('<br>'):
- 'No rides saved yet.';
+function updateHistory(){
+ let r=JSON.parse(localStorage.getItem('vrushaTrips')||'[]');
+ document.getElementById('history').innerHTML=r.length?r.map(x=>`${x.date} • ${x.km} km • ${x.time}`).join('<br><br>'):'No rides recorded.';
+ document.getElementById('totalTrips').textContent=r.length;
+ document.getElementById('totalDistance').textContent=r.reduce((a,x)=>a+Number(x.km),0).toFixed(1);
+ document.getElementById('bestSpeed').textContent=Math.max(0,...r.map(x=>x.speed||0));
 }
-
-function navigate(){
+function openGoogleMaps(){
+ let d=document.getElementById('quickDestination').value.trim();
+ let url=d?'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(d)+'&travelmode=driving':'https://www.google.com/maps';
+ window.open(url,'_blank');
+}
+function navigateGoogle(){
  let d=document.getElementById('destination').value.trim();
  if(!d){alert('Destination enter करा');return;}
  window.open('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(d)+'&travelmode=driving','_blank');
 }
-
-function speak(text){
- if(!('speechSynthesis' in window))return;
- speechSynthesis.cancel();
- let msg=new SpeechSynthesisUtterance(text);
- msg.lang='mr-IN';
- speechSynthesis.speak(msg);
-}
-
-function startVoice(){
- let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){alert('Speech recognition supported नाही.');return;}
- let rec=new SR();
- rec.lang='mr-IN';
- rec.onresult=e=>{
-  let t=e.results[0][0].transcript;
-  document.getElementById('voiceLog').textContent='You: '+t;
-  let q=t.toLowerCase();
-  if(q.includes('लोकेशन')||q.includes('location'))myLocation();
-  else if(q.includes('मॅप')||q.includes('map'))navigate();
-  else speak('तुमचा आदेश मिळाला');
- };
- rec.onerror=()=>document.getElementById('voiceLog').textContent='Voice error. पुन्हा प्रयत्न करा.';
- rec.start();
-}
-
-function startCompass(){
- if(!window.DeviceOrientationEvent){
-  alert('Compass sensor supported नाही.');
-  return;
- }
- function listen(){
-  window.addEventListener('deviceorientationabsolute',compassUpdate,true);
-  window.addEventListener('deviceorientation',compassUpdate,true);
- }
+function enableCompass(){
+ if(!window.DeviceOrientationEvent){alert('Compass sensor not available');return}
+ let listen=()=>window.addEventListener('deviceorientation',e=>{
+  let h=typeof e.webkitCompassHeading==='number'?e.webkitCompassHeading:(e.alpha==null?null:360-e.alpha);
+  if(h===null)return;
+  h=(h+360)%360;
+  document.getElementById('compassArrow').style.transform=`rotate(${h}deg)`;
+  let dirs=['N','NE','E','SE','S','SW','W','NW'];
+  document.getElementById('compassText').textContent=Math.round(h)+'° | '+dirs[Math.round(h/45)%8];
+ },true);
  if(typeof DeviceOrientationEvent.requestPermission==='function'){
-  DeviceOrientationEvent.requestPermission().then(r=>{
-   if(r==='granted')listen();
-   else alert('Compass permission denied');
-  }).catch(()=>alert('Compass permission error'));
+  DeviceOrientationEvent.requestPermission().then(x=>x==='granted'?listen():alert('Permission denied'));
  }else listen();
 }
-
-function compassUpdate(e){
- let heading=typeof e.webkitCompassHeading==='number'?e.webkitCompassHeading:
- (typeof e.alpha==='number'?360-e.alpha:null);
- if(heading===null)return;
- heading=(heading+360)%360;
- document.getElementById('compassArrow').style.transform=`rotate(${heading}deg)`;
- let dirs=['N','NE','E','SE','S','SW','W','NW'];
- document.getElementById('compassValue').textContent=
- Math.round(heading)+'° | '+dirs[Math.round(heading/45)%8];
-}
-
-async function connectBluetooth(){
- if(!navigator.bluetooth){
-  alert('या Browser मध्ये Web Bluetooth उपलब्ध नाही.');
-  return;
+const audio=document.getElementById('audio');
+document.getElementById('musicFiles').addEventListener('change',e=>{
+ for(let f of e.target.files){
+  if(f.type.startsWith('audio/'))songs.push({name:f.name,url:URL.createObjectURL(f)});
  }
- try{
-  let device=await navigator.bluetooth.requestDevice({acceptAllDevices:true});
-  document.getElementById('btStatus').textContent='Selected: '+device.name;
- }catch(e){
-  document.getElementById('btStatus').textContent='Device selection cancelled.';
- }
+ renderPlaylist();
+ if(songs.length&&!audio.src)loadSong(0);
+ e.target.value='';
+});
+function renderPlaylist(){
+ document.getElementById('playlist').innerHTML=songs.length?songs.map((s,i)=>`<div class="song"><span>${i+1}. ${escapeText(s.name)}</span><button onclick="loadSong(${i});toggleMusic()">PLAY</button></div>`).join(''):'No music added yet.';
 }
-
-document.getElementById('musicFile').addEventListener('change',e=>{
- let f=e.target.files[0];
- if(f){
-  let audio=document.getElementById('audio');
-  audio.src=URL.createObjectURL(f);
-  audio.play().catch(()=>{});
+function escapeText(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function loadSong(i){
+ if(!songs.length)return;
+ songIndex=(i+songs.length)%songs.length;
+ audio.src=songs[songIndex].url;
+ document.getElementById('songTitle').innerHTML=escapeText(songs[songIndex].name)+'<small>VRUSHA MUSIC PLAYER</small>';
+ document.getElementById('miniTitle').textContent=songs[songIndex].name;
+ audio.play().then(()=>document.getElementById('playBtn').textContent='Ⅱ').catch(()=>{});
+}
+function toggleMusic(){
+ if(!audio.src){alert('आधी Downloads मधून गाणी निवडा.');return}
+ if(audio.paused){audio.play();document.getElementById('playBtn').textContent='Ⅱ'}
+ else{audio.pause();document.getElementById('playBtn').textContent='▶'}
+}
+function nextSong(){if(songs.length)loadSong(songIndex+1)}
+function previousSong(){if(songs.length)loadSong(songIndex-1)}
+audio.addEventListener('ended',nextSong);
+audio.addEventListener('timeupdate',()=>{
+ if(audio.duration){
+  document.getElementById('seek').value=audio.currentTime/audio.duration*100;
+  document.getElementById('currentTime').textContent=timeFormat(audio.currentTime);
+  document.getElementById('totalTime').textContent=timeFormat(audio.duration);
  }
 });
-
-function callNumber(){
- let n=document.getElementById('phoneNumber').value.trim();
- if(!/^[0-9+]{8,15}$/.test(n)){alert('Valid number enter करा');return;}
- window.location.href='tel:'+n;
+function timeFormat(t){if(!isFinite(t))return'00:00';return String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')}
+function seekMusic(v){if(audio.duration)audio.currentTime=audio.duration*v/100}
+function callPhone(){
+ let n=document.getElementById('phone').value.trim();
+ if(!/^[0-9+]{8,15}$/.test(n)){alert('Valid number enter करा');return}
+ location.href='tel:'+n;
 }
-function callNumberDirect(n){
- window.location.href='tel:'+n;
-}
-
+function callDirect(n){location.href='tel:'+n}
 function saveContact(){
- let name=document.getElementById('contactName').value.trim();
- let phone=document.getElementById('contactPhone').value.trim();
- if(!name||!/^[0-9+]{8,15}$/.test(phone)){
-  alert('Name आणि valid number भरा');return;
- }
+ let name=document.getElementById('cName').value.trim(),n=document.getElementById('cNumber').value.trim();
+ if(!name||!/^[0-9+]{8,15}$/.test(n)){alert('Name आणि valid number भरा');return}
  let c=JSON.parse(localStorage.getItem('vrushaContacts')||'[]');
- c.push({name,phone});
- localStorage.setItem('vrushaContacts',JSON.stringify(c));
- document.getElementById('contactName').value='';
- document.getElementById('contactPhone').value='';
- showContacts();
+ c.push({name,number:n});localStorage.setItem('vrushaContacts',JSON.stringify(c));
+ document.getElementById('cName').value='';document.getElementById('cNumber').value='';showContacts();
 }
-
-function showContacts(){
- let c=JSON.parse(localStorage.getItem('vrushaContacts')||'[]');
- document.getElementById('contactList').innerHTML=c.length?
- c.map(x=>`${x.name} — ${x.phone} <button class="secondary" onclick="callNumberDirect('${x.phone}')">CALL</button>`).join('<br><br>'):
- 'No contacts saved.';
-}
-
-showContacts();
-showRides();
-startGPS();
-</script>
-</body>
-</html>
+function showContacts(
